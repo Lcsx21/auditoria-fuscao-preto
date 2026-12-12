@@ -10,3 +10,6 @@ next-env.d.ts
 .vercel
 npm-debug.log*
 .DS_Store
+
+# Arquivo gerado pelo Next.js em modo de desenvolvimento
+AGENTS.md
