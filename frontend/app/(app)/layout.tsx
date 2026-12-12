@@ -76,5 +76,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     );
   }
 
-  return <Shell perfil={estado.perfil}>{children}</Shell>;
+  return (
+    <Shell
+      perfil={estado.perfil}
+      onAtualizarPerfil={(dados) => setEstado((e) => (e.tipo === "ok" ? { tipo: "ok", perfil: { ...e.perfil, ...dados } } : e))}
+    >
+      {children}
+    </Shell>
+  );
 }

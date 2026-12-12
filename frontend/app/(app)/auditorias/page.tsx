@@ -4,6 +4,7 @@ import { Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
+import { Paginacao, ThOrdenavel, useTabela } from "@/components/tabela";
 import { useToast } from "@/components/toast";
 import { Cabecalho, Carregando, StatusBadge, Vazio, folio } from "@/components/ui";
 import { dataHora, mensagemErro, moeda, toNumber } from "@/lib/format";
@@ -62,6 +63,22 @@ function Lista() {
   }, [auditorias, busca]);
 
   const soma = filtradas.reduce((s, a) => s + toNumber(a.valor_total), 0);
+  const tabela = useTabela(
+    filtradas,
+    {
+      numero: (a) => a.numero,
+      loja: (a) => a.loja_codigo,
+      auditor: (a) => a.auditor_nome,
+      inicio: (a) => a.data_inicio,
+      fim: (a) => a.data_fim,
+      status: (a) => a.status,
+      itens: (a) => a.qtd_itens,
+      valor: (a) => toNumber(a.valor_total),
+    },
+    { chave: "inicio", asc: false },
+  );
+  const th = { ordem: tabela.ordem, onOrdenar: tabela.ordenar };
+  const temFiltro = !!(status || lojaId || de || ate || busca);
 
   return (
     <>
@@ -102,6 +119,23 @@ function Lista() {
           <input className="input" type="date" value={de} onChange={(e) => setDe(e.target.value)} aria-label="De" title="Início a partir de" />
           <input className="input" type="date" value={ate} onChange={(e) => setAte(e.target.value)} aria-label="Até" title="Início até" />
         </div>
+        {temFiltro && (
+          <div className="flex items-center justify-between border-b border-linha bg-zinc-50 px-4 py-2 text-sm text-zinc-600">
+            <span>Filtros aplicados</span>
+            <button
+              type="button"
+              className="font-medium text-ink underline-offset-4 hover:underline"
+              onClick={() => {
+                setBusca("");
+                setDe("");
+                setAte("");
+                router.replace("/auditorias");
+              }}
+            >
+              Limpar filtros
+            </button>
+          </div>
+        )}
 
         {carregando ? (
           <Carregando />
@@ -120,18 +154,18 @@ function Lista() {
             <table className="tabela">
               <thead>
                 <tr>
-                  <th>Nº</th>
-                  <th>Loja</th>
-                  <th className="hidden md:table-cell">Auditor</th>
-                  <th>Início</th>
-                  <th className="hidden lg:table-cell">Fim</th>
-                  <th>Status</th>
-                  <th className="text-right!">Itens</th>
-                  <th className="text-right!">Valor</th>
+                  <ThOrdenavel chave="numero" {...th}>Nº</ThOrdenavel>
+                  <ThOrdenavel chave="loja" {...th}>Loja</ThOrdenavel>
+                  <ThOrdenavel chave="auditor" {...th} className="hidden md:table-cell">Auditor</ThOrdenavel>
+                  <ThOrdenavel chave="inicio" {...th}>Início</ThOrdenavel>
+                  <ThOrdenavel chave="fim" {...th} className="hidden lg:table-cell">Fim</ThOrdenavel>
+                  <ThOrdenavel chave="status" {...th}>Status</ThOrdenavel>
+                  <ThOrdenavel chave="itens" {...th} direita>Itens</ThOrdenavel>
+                  <ThOrdenavel chave="valor" {...th} direita>Valor</ThOrdenavel>
                 </tr>
               </thead>
               <tbody>
-                {filtradas.map((a) => (
+                {tabela.linhas.map((a) => (
                   <tr key={a.id} className="cursor-pointer" onClick={() => router.push(`/auditorias/ver?id=${a.id}`)}>
                     <td>
                       <Link href={`/auditorias/ver?id=${a.id}`} className="font-semibold underline-offset-4 hover:underline" onClick={(e) => e.stopPropagation()}>
@@ -154,6 +188,16 @@ function Lista() {
               </tbody>
             </table>
           </div>
+        )}
+        {!carregando && (
+          <Paginacao
+            pagina={tabela.pagina}
+            paginas={tabela.paginas}
+            total={tabela.total}
+            porPagina={tabela.porPagina}
+            onPagina={tabela.setPagina}
+            rotulo={["auditoria", "auditorias"]}
+          />
         )}
       </div>
     </>

@@ -179,7 +179,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={ocupado}
-              className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-[3px] bg-brand text-[15px] font-semibold text-ink transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:bg-[#c99f00] disabled:cursor-wait disabled:opacity-70"
+              className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-md bg-brand text-[15px] font-semibold text-ink transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:bg-[#c99f00] disabled:cursor-wait disabled:opacity-70"
             >
               {ocupado && <Spinner />}
               {ocupado ? (cadastro ? "Criando conta..." : "Entrando...") : cadastro ? "Criar minha conta" : "Entrar"}

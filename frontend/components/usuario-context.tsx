@@ -3,14 +3,23 @@
 import { createContext, useContext } from "react";
 import type { Profile } from "@/lib/types";
 
-const UsuarioCtx = createContext<Profile | null>(null);
+type Ctx = { perfil: Profile; atualizar: (dados: Partial<Profile>) => void };
+const UsuarioCtx = createContext<Ctx | null>(null);
 
-export function UsuarioProvider({ perfil, children }: { perfil: Profile; children: React.ReactNode }) {
-  return <UsuarioCtx.Provider value={perfil}>{children}</UsuarioCtx.Provider>;
+export function UsuarioProvider({
+  perfil,
+  onAtualizar,
+  children,
+}: {
+  perfil: Profile;
+  onAtualizar: (dados: Partial<Profile>) => void;
+  children: React.ReactNode;
+}) {
+  return <UsuarioCtx.Provider value={{ perfil, atualizar: onAtualizar }}>{children}</UsuarioCtx.Provider>;
 }
 
 export function useUsuario() {
-  const p = useContext(UsuarioCtx);
-  if (!p) throw new Error("useUsuario fora do UsuarioProvider");
-  return { ...p, isAdmin: p.papel === "admin" };
+  const c = useContext(UsuarioCtx);
+  if (!c) throw new Error("useUsuario fora do UsuarioProvider");
+  return { ...c.perfil, isAdmin: c.perfil.papel === "admin", atualizarPerfil: c.atualizar };
 }

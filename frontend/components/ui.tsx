@@ -81,7 +81,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={titulo}
-        className={`relative max-h-[92dvh] w-full ${largura} overflow-y-auto rounded-t-[4px] border-t-4 border-ink bg-white sm:rounded-[3px]`}
+        className={`relative max-h-[92dvh] w-full ${largura} overflow-y-auto rounded-t-lg border-t-4 border-ink bg-white sm:rounded-md`}
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-200 bg-white px-5 py-3.5">
           <h2 className="text-base font-semibold">{titulo}</h2>

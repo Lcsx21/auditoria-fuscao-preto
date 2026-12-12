@@ -32,7 +32,7 @@ export function CampoAuth({ label, dica, erro, senha = false, className = "", ..
           type={senha ? (visivel ? "text" : "password") : input.type}
           aria-invalid={erro ? true : undefined}
           aria-describedby={apoio ? idApoio : undefined}
-          className={`h-11 w-full rounded-[3px] border bg-white px-3 text-[15px] text-ink placeholder:text-zinc-400 transition-colors focus:ring-1 focus:outline-none ${
+          className={`h-11 w-full rounded-md border bg-white px-3 text-[15px] text-ink placeholder:text-zinc-400 transition-colors focus:ring-1 focus:outline-none ${
             senha ? "pr-11" : ""
           } ${erro ? "border-red-600 focus:border-red-600 focus:ring-red-600" : "border-zinc-300 hover:border-zinc-400 focus:border-ink focus:ring-ink"}`}
         />
@@ -42,7 +42,7 @@ export function CampoAuth({ label, dica, erro, senha = false, className = "", ..
             onClick={() => setVisivel((v) => !v)}
             aria-label={visivel ? "Ocultar senha" : "Mostrar senha"}
             aria-pressed={visivel}
-            className="absolute top-1/2 right-1 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[3px] text-zinc-500 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
+            className="absolute top-1/2 right-1 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-zinc-500 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
           >
             {visivel ? <EyeOff className="h-[18px] w-[18px]" strokeWidth={1.75} /> : <Eye className="h-[18px] w-[18px]" strokeWidth={1.75} />}
           </button>

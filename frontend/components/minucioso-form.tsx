@@ -240,7 +240,7 @@ export function MinuciosoForm({
         </label>
         <div className="lg:col-span-2">
           <span className="label">Total</span>
-          <div className="num flex h-10 items-center justify-end rounded-[3px] border border-ink bg-zinc-50 px-3 text-base font-semibold">
+          <div className="num flex h-10 items-center justify-end rounded-md border border-ink bg-zinc-50 px-3 text-base font-semibold">
             {total !== null ? moeda(total) : "—"}
           </div>
         </div>
