@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0b0b0c;
+  --color-ink-2: #161618;
+  --color-ink-3: #232326;
+  --color-brand: #f5c400;
+  --color-brand-dark: #d4a900;
+  --color-brand-soft: #fff6cf;
+  --color-paper: #f6f5f1;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow), var(--font-inter), ui-sans-serif, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)];
+  }
+  .btn-primary {
+    @apply btn bg-brand text-ink hover:bg-brand-dark;
+  }
+  .btn-dark {
+    @apply btn bg-ink text-white hover:bg-ink-3;
+  }
+  .btn-outline {
+    @apply btn border border-zinc-300 bg-white text-ink hover:border-ink hover:bg-zinc-50;
+  }
+  .btn-ghost {
+    @apply btn text-zinc-700 hover:bg-zinc-100;
+  }
+  .btn-danger {
+    @apply btn bg-red-600 text-white hover:bg-red-700;
+  }
+  .btn-icon {
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 transition hover:bg-zinc-100 hover:text-ink
+      focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-40;
+  }
+  .label {
+    @apply mb-1 block text-xs font-semibold tracking-wide text-zinc-600 uppercase;
+  }
+  .input {
+    @apply w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-ink placeholder:text-zinc-400 transition
+      focus:border-ink focus:ring-2 focus:ring-brand/60 focus:outline-none disabled:bg-zinc-100 disabled:text-zinc-500;
+  }
+  .tabela {
+    @apply w-full text-sm;
+  }
+  .tabela thead th {
+    @apply border-b border-zinc-200 bg-zinc-50 px-3 py-2.5 text-left text-[11px] font-bold tracking-wider text-zinc-500 uppercase;
+  }
+  .tabela tbody td {
+    @apply border-b border-zinc-100 px-3 py-2.5 align-middle;
+  }
+  .tabela tbody tr:hover td {
+    @apply bg-brand-soft/40;
+  }
+  .page-title {
+    @apply font-display text-2xl font-bold tracking-tight text-ink uppercase sm:text-3xl;
+  }
+}
+
+@media print {
+  aside,
+  .no-print {
+    display: none !important;
+  }
+}
