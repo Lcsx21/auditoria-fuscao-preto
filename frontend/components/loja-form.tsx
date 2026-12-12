@@ -26,7 +26,10 @@ export function LojaForm({
     responsavel: loja?.responsavel ?? "",
   });
   const [ocupado, setOcupado] = useState(false);
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const v = e.target.value;
+    setForm((f) => ({ ...f, [k]: v }));
+  };
 
   async function salvar(e: React.FormEvent) {
     e.preventDefault();

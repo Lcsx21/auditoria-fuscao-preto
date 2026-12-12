@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleAlert, IdCard, Lock, LogIn, ShieldCheck, UserRound, UserRoundPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CampoAuth } from "@/components/auth/campo-auth";
@@ -50,6 +50,7 @@ export default function LoginPage() {
   const [erros, setErros] = useState<Erros>({});
   const [erroGeral, setErroGeral] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  const [ajudaSenha, setAjudaSenha] = useState(false);
   const cadastro = modo === "cadastrar";
 
   // Já está logado: vai direto para o sistema
@@ -117,24 +118,30 @@ export default function LoginPage() {
     <main className="flex min-h-dvh flex-col bg-white lg:grid lg:grid-cols-[1.05fr_1fr]">
       <PainelMarca />
 
-      <section className="flex flex-1 items-start justify-center px-6 py-10 sm:items-center sm:px-10 lg:py-12">
-        <div className="w-full max-w-[400px]">
-          <div className="mb-8 border-b border-linha pb-6">
-            <h2 className="text-[28px] leading-tight font-semibold tracking-tight">{cadastro ? "Criar acesso" : "Entrar"}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-600">
+      <section className="relative flex flex-1 flex-col bg-white">
+        <div className="flex flex-1 items-start justify-center px-6 py-9 sm:items-center sm:px-10 lg:py-12">
+        <div key={modo} className="anim-subir w-full max-w-[420px]">
+          <div className="mb-8">
+            <span className="mb-5 hidden h-11 w-11 place-items-center rounded-lg bg-ink text-brand sm:grid">
+              {cadastro ? <UserRoundPlus className="h-5 w-5" strokeWidth={1.75} /> : <LogIn className="h-5 w-5" strokeWidth={1.75} />}
+            </span>
+            <h2 className="text-[30px] leading-tight font-semibold tracking-tight">{cadastro ? "Criar acesso" : "Bem-vindo de volta!"}</h2>
+            <p className="mt-2 text-[15px] leading-relaxed text-zinc-600">
               {cadastro
                 ? "Cadastre-se para acessar a plataforma. Seu acesso será liberado após aprovação de um administrador."
-                : "Use seu usuário e senha de auditor."}
+                : "Acesse sua conta para continuar suas auditorias."}
             </p>
           </div>
 
-          <form onSubmit={enviar} noValidate className="space-y-4">
+          <form onSubmit={enviar} noValidate className="space-y-5">
             {cadastro && (
               <CampoAuth
                 label="Nome completo"
                 value={nome}
                 onChange={alterar("nome", setNome)}
                 autoComplete="name"
+                icone={IdCard}
+                placeholder="Digite seu nome"
                 erro={erros.nome}
               />
             )}
@@ -146,7 +153,8 @@ export default function LoginPage() {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              placeholder={cadastro ? "ex.: joao.silva" : undefined}
+              icone={UserRound}
+              placeholder={cadastro ? "ex.: joao.silva" : "Digite seu usuário"}
               dica={cadastro ? REGRA_USUARIO : undefined}
               erro={erros.usuario}
             />
@@ -156,6 +164,8 @@ export default function LoginPage() {
               value={senha}
               onChange={alterar("senha", setSenha)}
               autoComplete={cadastro ? "new-password" : "current-password"}
+              icone={Lock}
+              placeholder="Digite sua senha"
               dica={cadastro ? "Mínimo de 6 caracteres." : undefined}
               erro={erros.senha}
             />
@@ -166,12 +176,15 @@ export default function LoginPage() {
                 value={confirmacao}
                 onChange={alterar("confirmacao", setConfirmacao)}
                 autoComplete="new-password"
+                icone={Lock}
+                placeholder="Repita a senha"
                 erro={erros.confirmacao}
               />
             )}
 
             {erroGeral && (
-              <div role="alert" className="border-l-4 border-red-700 bg-red-50 px-3.5 py-3 text-sm text-red-800">
+              <div role="alert" className="anim-subir flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-800">
+                <CircleAlert aria-hidden className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2} />
                 {erroGeral}
               </div>
             )}
@@ -179,14 +192,15 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={ocupado}
-              className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-md bg-brand text-[15px] font-semibold text-ink transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:bg-[#c99f00] disabled:cursor-wait disabled:opacity-70"
+              className="group mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand text-sm font-bold tracking-[0.06em] text-ink uppercase shadow-[0_1px_0_rgb(0_0_0/0.08),0_6px_16px_-6px_rgb(245_196_0/0.6)] transition-[background-color,transform,box-shadow] duration-150 hover:-translate-y-px hover:bg-brand-dark hover:shadow-[0_1px_0_rgb(0_0_0/0.08),0_10px_22px_-8px_rgb(245_196_0/0.7)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:translate-y-0 active:scale-[0.99] disabled:cursor-wait disabled:opacity-80 disabled:hover:translate-y-0"
             >
               {ocupado && <Spinner />}
-              {ocupado ? (cadastro ? "Criando conta..." : "Entrando...") : cadastro ? "Criar minha conta" : "Entrar"}
+              {ocupado ? (cadastro ? "Criando conta..." : "Autenticando...") : cadastro ? "Criar minha conta" : "Entrar no sistema"}
+              {!ocupado && <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2.25} />}
             </button>
           </form>
 
-          <div className="mt-8 text-sm">
+          <div className="mt-8 border-t border-linha pt-6 text-sm">
             {cadastro ? (
               <button
                 type="button"
@@ -197,20 +211,47 @@ export default function LoginPage() {
                 Voltar para o login
               </button>
             ) : (
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  onClick={() => trocarModo("cadastrar")}
-                  className="text-zinc-600 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ink"
-                >
-                  Não tem acesso? <strong className="text-ink">Criar cadastro</strong>
-                </button>
-                <p className="text-zinc-500">Esqueceu a senha? Peça ao administrador para redefinir.</p>
+              <div className="space-y-3">
+                <p className="text-zinc-600">
+                  Não tem acesso?{" "}
+                  <button
+                    type="button"
+                    onClick={() => trocarModo("cadastrar")}
+                    className="font-semibold text-ink underline decoration-brand decoration-2 underline-offset-4 transition-colors hover:decoration-ink focus-visible:outline-2 focus-visible:outline-ink"
+                  >
+                    Criar cadastro
+                  </button>
+                </p>
+                <div>
+                  <p className="text-zinc-600">
+                    Esqueceu a senha?{" "}
+                    <button
+                      type="button"
+                      onClick={() => setAjudaSenha((v) => !v)}
+                      aria-expanded={ajudaSenha}
+                      aria-controls="ajuda-senha"
+                      className="font-semibold text-ink underline decoration-zinc-300 decoration-2 underline-offset-4 transition-colors hover:decoration-ink focus-visible:outline-2 focus-visible:outline-ink"
+                    >
+                      Solicite a redefinição ao administrador.
+                    </button>
+                  </p>
+                  {ajudaSenha && (
+                    <div id="ajuda-senha" className="anim-subir mt-3 rounded-lg border border-linha bg-zinc-50 px-4 py-3 text-[13px] leading-relaxed text-zinc-600">
+                      Fale com um administrador do sistema. Ele define uma nova senha para você em <strong className="text-ink">Usuários</strong>{" "}
+                      e você entra com ela. Depois, pode trocá-la em <strong className="text-ink">Configurações</strong>.
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>
-
         </div>
+        </div>
+
+        <p className="flex items-center justify-center gap-2 border-t border-linha px-6 py-4 text-xs text-zinc-500">
+          <ShieldCheck aria-hidden className="h-3.5 w-3.5" strokeWidth={2} />
+          Acesso restrito a usuários aprovados por um administrador.
+        </p>
       </section>
     </main>
   );

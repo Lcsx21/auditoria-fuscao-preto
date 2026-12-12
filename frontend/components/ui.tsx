@@ -59,18 +59,26 @@ export function Modal({
   largura?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Guarda a função mais recente sem reexecutar o efeito: se a tela de trás
+  // atualizar enquanto a pessoa digita, o foco não pode pular para o 1º campo.
+  const fecharRef = useRef(onFechar);
+  useEffect(() => {
+    fecharRef.current = onFechar;
+  });
   useEffect(() => {
     if (!aberto) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onFechar();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && fecharRef.current();
     document.addEventListener("keydown", onKey);
     const t = setTimeout(() => {
+      // Só foca o 1º campo se a pessoa ainda não clicou/digitou em outro.
+      if (ref.current?.contains(document.activeElement)) return;
       ref.current?.querySelector<HTMLElement>("input,select,textarea,button[data-autofocus]")?.focus();
     }, 30);
     return () => {
       document.removeEventListener("keydown", onKey);
       clearTimeout(t);
     };
-  }, [aberto, onFechar]);
+  }, [aberto]);
 
   if (!aberto) return null;
   return (
