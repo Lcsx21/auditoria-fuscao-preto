@@ -1,5 +1,6 @@
 import type { Borders, Cell, Fill, Font, Worksheet } from "exceljs";
 import { SISTEMA } from "@/lib/config";
+import { SIMBOLO_PNG_BASE64 } from "./simbolo-png";
 import { calcTotal, dataHora, toNumber } from "@/lib/format";
 import { agruparPorSetor, baixarBlob, nomeArquivo, type DadosRelatorio } from "./dados";
 
@@ -59,6 +60,7 @@ export async function exportarExcel(d: DadosRelatorio) {
   const wb = new ExcelJS.Workbook();
   wb.creator = SISTEMA;
   wb.created = new Date();
+  const simbolo = wb.addImage({ base64: SIMBOLO_PNG_BASE64, extension: "png" });
 
   const grupos = agruparPorSetor(d.minuciosos);
   const status = d.auditoria.status === "finalizada" ? "Finalizada" : "Em andamento";
@@ -111,8 +113,9 @@ export async function exportarExcel(d: DadosRelatorio) {
   ];
 
   // Cabeçalho
-  bloco(ws, 1, 1, COLS, "Minha Auditoria", { font: { bold: true, size: 9, color: { argb: AMARELO } }, fill: PRETO, align: { indent: 1 } });
-  ws.getRow(1).height = 18;
+  bloco(ws, 1, 1, COLS, "Minha Auditoria", { font: { bold: true, size: 10, color: { argb: BRANCO } }, fill: PRETO, align: { indent: 4 } });
+  ws.getRow(1).height = 24;
+  ws.addImage(simbolo, { tl: { col: 0.12, row: 0.12 }, ext: { width: 24, height: 24 }, editAs: "oneCell" });
   bloco(ws, 2, 1, COLS, "Relatório de minuciosos", {
     font: { bold: true, size: 18, color: { argb: BRANCO } },
     fill: PRETO,
@@ -274,8 +277,9 @@ export async function exportarExcel(d: DadosRelatorio) {
   };
 
   preto(1, 14);
-  preto(2, 18);
-  bloco(capa, 2, C1, C6, "Minha Auditoria", { font: { bold: true, size: 10, color: { argb: AMARELO } }, fill: PRETO });
+  preto(2, 24);
+  bloco(capa, 2, C1, C6, "Minha Auditoria", { font: { bold: true, size: 11, color: { argb: BRANCO } }, fill: PRETO, align: { indent: 4 } });
+  capa.addImage(simbolo, { tl: { col: 1, row: 1.05 }, ext: { width: 28, height: 28 }, editAs: "oneCell" });
   preto(3, 12);
   preto(4, 34);
   bloco(capa, 4, C1, C6, "Relatório de", { font: { bold: true, size: 26, color: { argb: BRANCO } }, fill: PRETO });

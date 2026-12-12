@@ -1,6 +1,7 @@
 import type { jsPDF as JsPDF } from "jspdf";
 import { dataHora, moeda, quantidade } from "@/lib/format";
 import type { DadosRelatorio, GrupoSetor } from "./dados";
+import { desenharMarca } from "./simbolo-pdf";
 
 type RGB = [number, number, number];
 const PRETO: RGB = [11, 11, 12];
@@ -40,12 +41,7 @@ function textoAjustado(
 }
 
 function marca(doc: JsPDF, x: number, y: number) {
-  doc.setFillColor(...AMARELO);
-  doc.rect(x, y, 5.5, 5.5, "F");
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(12);
-  doc.setTextColor(255, 255, 255);
-  doc.text("Minha Auditoria", x + 9, y + 4.6);
+  desenharMarca(doc, x, y - 1, 7.5, true);
 }
 
 /** Bloco escuro: marca, título, loja e número da auditoria. */

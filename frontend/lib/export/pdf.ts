@@ -1,5 +1,6 @@
 import type { jsPDF as JsPDF } from "jspdf";
 import { PDF_CONSOLIDADO_ASSINATURAS, PDF_INDIVIDUAL_QUADROS, SISTEMA } from "@/lib/config";
+import { desenharMarca } from "./simbolo-pdf";
 import { dataHora, moeda, quantidade, toNumber } from "@/lib/format";
 import type { Minucioso } from "@/lib/types";
 import { desenharCapa } from "./capa-pdf";
@@ -191,17 +192,14 @@ export async function exportarPdfConsolidado(d: DadosRelatorio) {
   doc.rect(0, 0, pageW, 16, "F");
   doc.setFillColor(...AMARELO_MARCA);
   doc.rect(0, 16, pageW, 1.2, "F");
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(12);
-  doc.setTextColor(255, 255, 255);
-  doc.text("Minha Auditoria", mx, 10.5);
+  const linhaBase = desenharMarca(doc, mx, 5, 6, true);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   doc.setTextColor(200, 200, 200);
   doc.text(
     `Relatório consolidado  ·  Auditoria Nº ${String(d.auditoria.numero).padStart(4, "0")}  ·  Loja ${d.loja.codigo} - ${d.loja.nome}`,
     pageW - mx,
-    10.5,
+    linhaBase,
     { align: "right" },
   );
   let y = 24;
