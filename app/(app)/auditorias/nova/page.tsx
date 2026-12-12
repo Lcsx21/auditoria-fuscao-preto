@@ -64,7 +64,7 @@ function Formulario() {
       return toast.erro(mensagemErro(error));
     }
     toast.sucesso(`Auditoria nº ${data.numero} aberta.`);
-    router.push(`/auditorias/${data.id}`);
+    router.push(`/auditorias/ver?id=${data.id}`);
   }
 
   if (carregando) return <Carregando />;
@@ -99,7 +99,7 @@ function Formulario() {
             {abertas.map((a, i) => (
               <span key={a.id}>
                 {i > 0 && ", "}
-                <Link href={`/auditorias/${a.id}`} className="font-semibold underline">
+                <Link href={`/auditorias/ver?id=${a.id}`} className="font-semibold underline">
                   nº {a.numero}
                 </Link>
               </span>

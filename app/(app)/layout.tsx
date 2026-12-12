@@ -1,25 +1,62 @@
-import { redirect } from "next/navigation";
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
 import { BotaoSair } from "@/components/sair";
 import { Shell } from "@/components/shell";
-import { createClient } from "@/lib/supabase/server";
+import { Spinner } from "@/components/ui";
+import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/types";
 
-export const dynamic = "force-dynamic";
+type Estado = { tipo: "carregando" } | { tipo: "pendente"; email: string } | { tipo: "ok"; perfil: Profile };
 
-export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
-  const { data: claimsData } = await supabase.auth.getClaims();
-  const uid = claimsData?.claims?.sub;
-  if (!uid) redirect("/login");
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const [estado, setEstado] = useState<Estado>({ tipo: "carregando" });
 
-  const { data: perfil } = await supabase
-    .from("profiles")
-    .select("id, nome, email, papel, created_at")
-    .eq("id", uid)
-    .maybeSingle<Profile>();
+  useEffect(() => {
+    const sb = createClient();
+    let ativo = true;
 
-  if (!perfil || perfil.papel === "pendente") {
+    (async () => {
+      const { data } = await sb.auth.getUser();
+      const user = data.user;
+      if (!user) {
+        router.replace("/login");
+        return;
+      }
+      const { data: perfil } = await sb
+        .from("profiles")
+        .select("id, nome, email, papel, created_at")
+        .eq("id", user.id)
+        .maybeSingle<Profile>();
+      if (!ativo) return;
+      if (!perfil || perfil.papel === "pendente") setEstado({ tipo: "pendente", email: user.email ?? "" });
+      else setEstado({ tipo: "ok", perfil });
+    })();
+
+    const { data: sub } = sb.auth.onAuthStateChange((evento) => {
+      if (evento === "SIGNED_OUT") router.replace("/login");
+    });
+    return () => {
+      ativo = false;
+      sub.subscription.unsubscribe();
+    };
+  }, [router]);
+
+  if (estado.tipo === "carregando") {
+    return (
+      <main className="flex min-h-dvh items-center justify-center bg-ink">
+        <div className="flex flex-col items-center gap-6">
+          <Logo />
+          <Spinner className="h-6 w-6 text-brand" />
+        </div>
+      </main>
+    );
+  }
+
+  if (estado.tipo === "pendente") {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-ink p-6">
         <div className="w-full max-w-md text-center">
@@ -30,7 +67,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <div className="mx-auto mb-4 h-1.5 w-12 bg-brand" />
             <h1 className="font-display text-2xl font-bold uppercase">Acesso aguardando aprovação</h1>
             <p className="mt-3 text-sm text-zinc-600">
-              Seu cadastro{perfil ? ` (${perfil.email})` : ""} foi recebido. Um administrador precisa liberar seu acesso em{" "}
+              Seu cadastro{estado.email ? ` (${estado.email})` : ""} foi recebido. Um administrador precisa liberar seu acesso em{" "}
               <strong>Usuários</strong>. Depois disso, entre novamente.
             </p>
             <BotaoSair className="btn-dark mt-6" />
@@ -40,5 +77,5 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     );
   }
 
-  return <Shell perfil={perfil}>{children}</Shell>;
+  return <Shell perfil={estado.perfil}>{children}</Shell>;
 }

@@ -132,9 +132,9 @@ function Lista() {
               </thead>
               <tbody>
                 {filtradas.map((a) => (
-                  <tr key={a.id} className="cursor-pointer" onClick={() => router.push(`/auditorias/${a.id}`)}>
+                  <tr key={a.id} className="cursor-pointer" onClick={() => router.push(`/auditorias/ver?id=${a.id}`)}>
                     <td>
-                      <Link href={`/auditorias/${a.id}`} className="font-semibold underline-offset-4 hover:underline" onClick={(e) => e.stopPropagation()}>
+                      <Link href={`/auditorias/ver?id=${a.id}`} className="font-semibold underline-offset-4 hover:underline" onClick={(e) => e.stopPropagation()}>
                         #{a.numero}
                       </Link>
                     </td>

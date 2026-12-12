@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
+import { urlAbsoluta } from "@/lib/base-path";
 import { useToast } from "@/components/toast";
 import { Spinner } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
@@ -30,6 +31,13 @@ export default function LoginPage() {
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
 
+  // Já está logado: vai direto para o sistema
+  useEffect(() => {
+    createClient()
+      .auth.getSession()
+      .then(({ data }) => data.session && router.replace("/"));
+  }, [router]);
+
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
     setOcupado(true);
@@ -48,7 +56,7 @@ export default function LoginPage() {
           password: senha,
           options: {
             data: { nome: nome.trim() },
-            emailRedirectTo: `${window.location.origin}/auth/callback`,
+            emailRedirectTo: urlAbsoluta("/auth/callback/"),
           },
         });
         if (error) throw error;
@@ -61,7 +69,7 @@ export default function LoginPage() {
         }
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: `${window.location.origin}/auth/callback?next=/auth/nova-senha`,
+          redirectTo: urlAbsoluta("/auth/callback/?next=/auth/nova-senha/"),
         });
         if (error) throw error;
         setAviso("Se o e-mail estiver cadastrado, você receberá um link para criar uma nova senha.");

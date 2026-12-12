@@ -94,7 +94,7 @@ export default function LojasPage() {
                   <tr key={l.id}>
                     <td className="font-mono font-semibold">{l.codigo}</td>
                     <td>
-                      <Link href={`/lojas/${l.id}`} className="font-semibold underline-offset-4 hover:underline">
+                      <Link href={`/lojas/ver?id=${l.id}`} className="font-semibold underline-offset-4 hover:underline">
                         {l.nome}
                       </Link>
                     </td>

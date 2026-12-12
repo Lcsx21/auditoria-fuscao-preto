@@ -101,7 +101,7 @@ export default function DashboardPage() {
               <ul className="divide-y divide-zinc-100">
                 {andamento.map((a) => (
                   <li key={a.id}>
-                    <Link href={`/auditorias/${a.id}`} className="flex items-center gap-4 px-5 py-3.5 hover:bg-brand-soft/40">
+                    <Link href={`/auditorias/ver?id=${a.id}`} className="flex items-center gap-4 px-5 py-3.5 hover:bg-brand-soft/40">
                       <div className="font-display text-2xl font-bold text-zinc-300">#{a.numero}</div>
                       <div className="min-w-0 flex-1">
                         <div className="truncate font-semibold">
@@ -142,7 +142,7 @@ export default function DashboardPage() {
                     {recentes.map((a) => (
                       <tr key={a.id}>
                         <td>
-                          <Link href={`/auditorias/${a.id}`} className="font-semibold underline-offset-4 hover:underline">
+                          <Link href={`/auditorias/ver?id=${a.id}`} className="font-semibold underline-offset-4 hover:underline">
                             #{a.numero}
                           </Link>
                         </td>
@@ -179,7 +179,7 @@ export default function DashboardPage() {
                   </span>
                   <div className="min-w-0 flex-1">
                     {h.auditoria_id && h.acao !== "DELETE" ? (
-                      <Link href={`/auditorias/${h.auditoria_id}`} className="block truncate text-sm hover:underline">
+                      <Link href={`/auditorias/ver?id=${h.auditoria_id}`} className="block truncate text-sm hover:underline">
                         {h.descricao}
                       </Link>
                     ) : (

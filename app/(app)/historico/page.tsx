@@ -116,7 +116,7 @@ export default function HistoricoPage() {
                       </span>
                       <span className="text-[11px] font-semibold text-zinc-400 uppercase">{TABELA[h.tabela] ?? h.tabela}</span>
                       {h.auditoria_id && h.acao !== "DELETE" ? (
-                        <Link href={`/auditorias/${h.auditoria_id}`} className="text-sm hover:underline">
+                        <Link href={`/auditorias/ver?id=${h.auditoria_id}`} className="text-sm hover:underline">
                           {h.descricao}
                         </Link>
                       ) : (

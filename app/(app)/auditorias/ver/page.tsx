@@ -14,8 +14,8 @@ import {
   Trash,
 } from "lucide-react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { MinuciosoForm } from "@/components/minucioso-form";
 import { useToast } from "@/components/toast";
 import { Campo, Carregando, Confirmar, Modal, Spinner, StatusBadge, Vazio } from "@/components/ui";
@@ -36,7 +36,15 @@ import type { Auditoria, Loja, Minucioso, MinuciosoInput } from "@/lib/types";
 type Ordem = "recentes" | "setor" | "valor";
 
 export default function AuditoriaPage() {
-  const { id } = useParams<{ id: string }>();
+  return (
+    <Suspense fallback={<Carregando />}>
+      <AuditoriaDetalhe />
+    </Suspense>
+  );
+}
+
+function AuditoriaDetalhe() {
+  const id = useSearchParams().get("id") ?? "";
   const router = useRouter();
   const toast = useToast();
   const usuario = useUsuario();
@@ -269,7 +277,7 @@ export default function AuditoriaPage() {
             <div className="font-display text-5xl leading-none font-extrabold text-brand">#{auditoria.numero}</div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <Link href={`/lojas/${loja.id}`} className="font-display text-2xl font-bold uppercase hover:underline">
+                <Link href={`/lojas/ver?id=${loja.id}`} className="font-display text-2xl font-bold uppercase hover:underline">
                   {loja.nome}
                 </Link>
                 <StatusBadge status={auditoria.status} />

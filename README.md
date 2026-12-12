@@ -45,8 +45,8 @@ Os scripts estão em [`supabase/migrations/`](supabase/migrations/). Para recria
 
 ### Configuração de autenticação (fazer uma vez no painel do Supabase)
 Painel → **Authentication → URL Configuration**:
-- **Site URL**: o endereço publicado, por exemplo `https://auditoria-fuscao-preto.vercel.app`
-- **Redirect URLs**: adicionar `https://SEU-DOMINIO/auth/callback` e `http://localhost:3000/auth/callback`
+- **Site URL**: `https://lcsx21.github.io/auditoria-fuscao-preto/`
+- **Redirect URLs**: adicionar `https://lcsx21.github.io/auditoria-fuscao-preto/**` e `http://localhost:3000/**`
 
 Confirmação de e-mail: por padrão, o Supabase exige que o usuário confirme o e-mail. O servidor de e-mail embutido tem limite baixo de envios por hora. Há duas opções:
 - desligar em **Authentication → Sign In / Providers → Email → Confirm email** (o acesso continua protegido, porque novos usuários entram como pendentes até o admin aprovar), **ou**
@@ -75,18 +75,21 @@ A chave *publishable* pode ficar no navegador: a segurança dos dados é garanti
 
 ---
 
-## 4. Publicar na Vercel
+## 4. Publicação (GitHub Pages)
 
-1. Crie um repositório no GitHub e envie esta pasta (o `.gitignore` já exclui `.env.local` e `node_modules`).
-2. Em [vercel.com](https://vercel.com) → **Add New → Project** → importe o repositório. O framework (Next.js) é detectado sozinho.
-3. Em **Environment Variables**, cadastre `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
-4. Clique em **Deploy**. Ao final, você recebe a URL pública.
-5. Volte ao Supabase e coloque essa URL em **Site URL** e **Redirect URLs** (seção 2).
-6. Acesse a URL, clique em **Criar cadastro** e cadastre-se. Por ser o primeiro usuário, você vira **administrador**.
+O sistema é gerado como site estático (`output: "export"`) e publicado no **GitHub Pages**:
 
-Alternativa sem GitHub: `npx vercel` dentro da pasta (pede login na Vercel), depois `npx vercel --prod`.
+**https://lcsx21.github.io/auditoria-fuscao-preto/**
 
-Funciona em qualquer hospedagem que rode Next.js (Netlify, Render, VPS com `npm run build && npm start`).
+- Todo `git push` na branch `main` dispara o workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), que gera o site e publica. O andamento aparece na aba **Actions** do repositório.
+- As variáveis do Supabase ficam em **Settings → Secrets and variables → Actions → Variables** (`NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`).
+- Toda a segurança dos dados fica no banco (RLS). O site só contém HTML/JS e a chave pública.
+- As telas de detalhe usam parâmetro na URL (`/auditorias/ver/?id=...`, `/lojas/ver/?id=...`), porque um site estático não gera uma página por registro.
+- `scripts/corrigir-export.mjs` roda depois do build e ajusta os nomes dos arquivos de navegação do Next 16 para o formato que o navegador pede.
+
+O mesmo conteúdo da pasta `out/` funciona em qualquer hospedagem estática (Vercel, Netlify, Cloudflare Pages). Fora do GitHub Pages, gere sem `NEXT_PUBLIC_BASE_PATH`.
+
+Para testar o build localmente: `npm run build` e sirva a pasta `out/` (por exemplo, `npx serve out`).
 
 ---
 
@@ -105,7 +108,8 @@ app/(app)/           páginas autenticadas (dashboard, lojas, auditorias, histó
 app/login, app/auth  login, cadastro, recuperação de senha
 components/          interface (menu, formulários, modais, avisos)
 lib/export/          geração de Excel e PDF
-lib/supabase/        clientes Supabase (navegador, servidor, proxy de sessão)
-proxy.ts             protege as rotas e renova a sessão
+lib/supabase/        cliente Supabase do navegador
+app/(app)/layout.tsx verifica a sessão e a permissão antes de abrir o sistema
+.github/workflows/   publicação automática no GitHub Pages
 supabase/migrations  estrutura do banco (tabelas, RLS, triggers)
 ```

@@ -2,8 +2,8 @@
 
 import { ArrowLeft, Pencil, Plus } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { LojaForm } from "@/components/loja-form";
 import { useToast } from "@/components/toast";
 import { Carregando, StatusBadge, Vazio } from "@/components/ui";
@@ -12,7 +12,15 @@ import { createClient } from "@/lib/supabase/client";
 import type { AuditoriaResumo, Loja } from "@/lib/types";
 
 export default function LojaDetalhePage() {
-  const { id } = useParams<{ id: string }>();
+  return (
+    <Suspense fallback={<Carregando />}>
+      <LojaDetalhe />
+    </Suspense>
+  );
+}
+
+function LojaDetalhe() {
+  const id = useSearchParams().get("id") ?? "";
   const toast = useToast();
   const [loja, setLoja] = useState<Loja | null>(null);
   const [auditorias, setAuditorias] = useState<AuditoriaResumo[]>([]);
@@ -103,7 +111,7 @@ export default function LojaDetalhePage() {
                 {auditorias.map((a) => (
                   <tr key={a.id}>
                     <td>
-                      <Link href={`/auditorias/${a.id}`} className="font-semibold underline-offset-4 hover:underline">
+                      <Link href={`/auditorias/ver?id=${a.id}`} className="font-semibold underline-offset-4 hover:underline">
                         #{a.numero}
                       </Link>
                     </td>
