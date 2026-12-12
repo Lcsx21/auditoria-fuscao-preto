@@ -1,0 +1,28 @@
+{
+  "folders": [
+    { "name": "📁 Projeto (raiz)", "path": "." },
+    { "name": "🖥️ Front-end (Next.js)", "path": "frontend" },
+    { "name": "🗄️ Banco de dados (Supabase)", "path": "banco-de-dados" }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/.next": true,
+      "**/out": true,
+      "frontend": true,
+      "banco-de-dados": true
+    },
+    "search.exclude": {
+      "**/node_modules": true,
+      "**/.next": true,
+      "**/out": true,
+      "**/package-lock.json": true
+    },
+    "typescript.tsdk": "frontend/node_modules/typescript/lib",
+    "files.eol": "\n",
+    "editor.tabSize": 2
+  },
+  "extensions": {
+    "recommendations": ["bradlc.vscode-tailwindcss", "supabase.vscode-supabase-extension"]
+  }
+}

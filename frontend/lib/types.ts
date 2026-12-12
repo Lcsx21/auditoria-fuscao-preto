@@ -3,7 +3,7 @@ export type Papel = "admin" | "auditor" | "pendente";
 export interface Profile {
   id: string;
   nome: string;
-  email: string;
+  usuario: string;
   papel: Papel;
   created_at: string;
 }

@@ -3,18 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
-import { urlAbsoluta } from "@/lib/base-path";
 import { useToast } from "@/components/toast";
 import { Spinner } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
+import { emailInterno, normalizarUsuario, REGRA_USUARIO, usuarioValido } from "@/lib/usuario";
 
-type Modo = "entrar" | "cadastrar" | "recuperar";
+type Modo = "entrar" | "cadastrar";
 
 function traduzirErroAuth(msg: string): string {
   const m = msg.toLowerCase();
-  if (m.includes("invalid login credentials")) return "E-mail ou senha incorretos.";
-  if (m.includes("email not confirmed")) return "Confirme seu e-mail antes de entrar (verifique a caixa de entrada).";
-  if (m.includes("already registered")) return "Este e-mail já está cadastrado.";
+  if (m.includes("invalid login credentials")) return "Usuário ou senha incorretos.";
+  if (m.includes("already registered") || m.includes("already been registered")) return "Este nome de usuário já está em uso.";
   if (m.includes("password should be at least")) return "A senha deve ter pelo menos 6 caracteres.";
   if (m.includes("rate limit")) return "Muitas tentativas. Aguarde alguns minutos e tente novamente.";
   if (m.includes("failed to fetch")) return "Sem conexão com o servidor.";
@@ -26,10 +25,10 @@ export default function LoginPage() {
   const toast = useToast();
   const [modo, setModo] = useState<Modo>("entrar");
   const [nome, setNome] = useState("");
-  const [email, setEmail] = useState("");
+  const [usuario, setUsuario] = useState("");
   const [senha, setSenha] = useState("");
+  const [confirmacao, setConfirmacao] = useState("");
   const [ocupado, setOcupado] = useState(false);
-  const [aviso, setAviso] = useState<string | null>(null);
 
   // Já está logado: vai direto para o sistema
   useEffect(() => {
@@ -38,43 +37,42 @@ export default function LoginPage() {
       .then(({ data }) => data.session && router.replace("/"));
   }, [router]);
 
+  function trocarModo(m: Modo) {
+    setModo(m);
+    setSenha("");
+    setConfirmacao("");
+  }
+
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
-    setOcupado(true);
-    setAviso(null);
+    const u = normalizarUsuario(usuario);
     const supabase = createClient();
+    setOcupado(true);
     try {
       if (modo === "entrar") {
-        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha });
+        if (!u) throw new Error("Informe o usuário.");
+        const { error } = await supabase.auth.signInWithPassword({ email: emailInterno(u), password: senha });
         if (error) throw error;
-        router.replace("/");
-        router.refresh();
-      } else if (modo === "cadastrar") {
-        if (nome.trim().length < 2) throw new Error("Informe seu nome.");
-        const { data, error } = await supabase.auth.signUp({
-          email: email.trim(),
-          password: senha,
-          options: {
-            data: { nome: nome.trim() },
-            emailRedirectTo: urlAbsoluta("/auth/callback/"),
-          },
-        });
-        if (error) throw error;
-        if (data.session) {
-          router.replace("/");
-          router.refresh();
-        } else {
-          setAviso("Cadastro criado! Enviamos um link de confirmação para o seu e-mail. Depois de confirmar, faça login.");
-          setModo("entrar");
-        }
       } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: urlAbsoluta("/auth/callback/?next=/auth/nova-senha/"),
+        if (nome.trim().length < 2) throw new Error("Informe seu nome.");
+        if (!usuarioValido(u)) throw new Error(`Usuário inválido. Use ${REGRA_USUARIO}`);
+        if (senha.length < 6) throw new Error("A senha deve ter pelo menos 6 caracteres.");
+        if (senha !== confirmacao) throw new Error("As senhas não conferem.");
+        const { data, error } = await supabase.auth.signUp({
+          email: emailInterno(u),
+          password: senha,
+          options: { data: { nome: nome.trim(), usuario: u } },
         });
         if (error) throw error;
-        setAviso("Se o e-mail estiver cadastrado, você receberá um link para criar uma nova senha.");
-        setModo("entrar");
+        if (!data.session) {
+          // Sessão não veio (configuração do Supabase exige confirmação): tenta entrar direto
+          const { error: e2 } = await supabase.auth.signInWithPassword({ email: emailInterno(u), password: senha });
+          if (e2) throw new Error("Cadastro criado, mas não foi possível entrar. Peça ao administrador para verificar a configuração.");
+        }
+        toast.sucesso("Cadastro criado.");
       }
+      router.replace("/");
+      router.refresh();
     } catch (err) {
       toast.erro(traduzirErroAuth((err as Error).message));
     } finally {
@@ -112,20 +110,12 @@ export default function LoginPage() {
           <div className="mb-8 rounded-xl bg-ink p-4 lg:hidden">
             <Logo />
           </div>
-          <h2 className="font-display text-3xl font-bold uppercase">
-            {modo === "entrar" ? "Entrar" : modo === "cadastrar" ? "Criar acesso" : "Recuperar senha"}
-          </h2>
+          <h2 className="font-display text-3xl font-bold uppercase">{modo === "entrar" ? "Entrar" : "Criar acesso"}</h2>
           <p className="mt-1 mb-6 text-sm text-zinc-500">
             {modo === "entrar"
-              ? "Use seu e-mail e senha de auditor."
-              : modo === "cadastrar"
-                ? "Novos acessos precisam ser aprovados por um administrador."
-                : "Informe o e-mail cadastrado."}
+              ? "Use seu usuário e senha de auditor."
+              : "Novos acessos precisam ser aprovados por um administrador."}
           </p>
-
-          {aviso && (
-            <div className="mb-5 rounded-lg border border-brand bg-brand-soft px-4 py-3 text-sm text-ink">{aviso}</div>
-          )}
 
           <form onSubmit={enviar} className="space-y-4">
             {modo === "cadastrar" && (
@@ -135,48 +125,62 @@ export default function LoginPage() {
               </label>
             )}
             <label className="block">
-              <span className="label">E-mail</span>
+              <span className="label">Usuário</span>
               <input
                 className="input"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                value={usuario}
+                onChange={(e) => setUsuario(e.target.value)}
                 required
-                autoComplete="email"
+                autoComplete="username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                placeholder={modo === "cadastrar" ? "ex.: joao.silva" : ""}
+              />
+              {modo === "cadastrar" && <span className="mt-1 block text-xs text-zinc-500">{REGRA_USUARIO}</span>}
+            </label>
+            <label className="block">
+              <span className="label">Senha</span>
+              <input
+                className="input"
+                type="password"
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                required
+                minLength={6}
+                autoComplete={modo === "entrar" ? "current-password" : "new-password"}
               />
             </label>
-            {modo !== "recuperar" && (
+            {modo === "cadastrar" && (
               <label className="block">
-                <span className="label">Senha</span>
+                <span className="label">Confirmar senha</span>
                 <input
                   className="input"
                   type="password"
-                  value={senha}
-                  onChange={(e) => setSenha(e.target.value)}
+                  value={confirmacao}
+                  onChange={(e) => setConfirmacao(e.target.value)}
                   required
                   minLength={6}
-                  autoComplete={modo === "entrar" ? "current-password" : "new-password"}
+                  autoComplete="new-password"
                 />
               </label>
             )}
             <button className="btn-primary w-full py-2.5" disabled={ocupado}>
               {ocupado && <Spinner />}
-              {modo === "entrar" ? "Entrar" : modo === "cadastrar" ? "Criar acesso" : "Enviar link"}
+              {modo === "entrar" ? "Entrar" : "Criar acesso"}
             </button>
           </form>
 
           <div className="mt-6 flex flex-col gap-2 text-sm">
             {modo === "entrar" ? (
               <>
-                <button className="text-left text-zinc-600 underline-offset-4 hover:underline" onClick={() => setModo("cadastrar")}>
+                <button className="text-left text-zinc-600 underline-offset-4 hover:underline" onClick={() => trocarModo("cadastrar")}>
                   Não tem acesso? <strong className="text-ink">Criar cadastro</strong>
                 </button>
-                <button className="text-left text-zinc-600 underline-offset-4 hover:underline" onClick={() => setModo("recuperar")}>
-                  Esqueci minha senha
-                </button>
+                <p className="text-zinc-500">Esqueceu a senha? Peça ao administrador para redefinir.</p>
               </>
             ) : (
-              <button className="text-left text-zinc-600 underline-offset-4 hover:underline" onClick={() => setModo("entrar")}>
+              <button className="text-left text-zinc-600 underline-offset-4 hover:underline" onClick={() => trocarModo("entrar")}>
                 ← Voltar para o login
               </button>
             )}

@@ -1,8 +1,9 @@
 "use client";
 
+import { KeyRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useToast } from "@/components/toast";
-import { Cabecalho, Carregando, Spinner, Vazio } from "@/components/ui";
+import { Cabecalho, Campo, Carregando, Modal, Spinner, Vazio } from "@/components/ui";
 import { useUsuario } from "@/components/usuario-context";
 import { data, mensagemErro } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
@@ -14,9 +15,13 @@ export default function UsuariosPage() {
   const [usuarios, setUsuarios] = useState<Profile[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState<string | null>(null);
+  const [redefinindo, setRedefinindo] = useState<Profile | null>(null);
 
   async function carregar() {
-    const { data: d, error } = await createClient().from("profiles").select("*").order("created_at");
+    const { data: d, error } = await createClient()
+      .from("profiles")
+      .select("id, nome, usuario, papel, created_at")
+      .order("created_at");
     if (error) toast.erro(mensagemErro(error));
     setUsuarios((d ?? []) as Profile[]);
     setCarregando(false);
@@ -46,10 +51,7 @@ export default function UsuariosPage() {
 
   return (
     <>
-      <Cabecalho
-        titulo="Usuários"
-        sub="Aprove novos cadastros e defina as permissões de acesso."
-      />
+      <Cabecalho titulo="Usuários" sub="Aprove novos cadastros, defina permissões e redefina senhas." />
 
       {pendentes.length > 0 && (
         <div className="mb-5 rounded-xl border border-brand bg-brand-soft px-5 py-4 text-sm">
@@ -67,9 +69,10 @@ export default function UsuariosPage() {
               <thead>
                 <tr>
                   <th>Nome</th>
-                  <th>E-mail</th>
+                  <th>Usuário</th>
                   <th className="hidden sm:table-cell">Cadastro</th>
                   <th>Permissão</th>
+                  <th />
                 </tr>
               </thead>
               <tbody>
@@ -79,14 +82,14 @@ export default function UsuariosPage() {
                       <input
                         className="input min-w-40 border-transparent bg-transparent px-2 hover:border-zinc-300"
                         defaultValue={u.nome}
-                        aria-label={`Nome de ${u.email}`}
+                        aria-label={`Nome de ${u.usuario}`}
                         onBlur={(e) => {
                           const v = e.target.value.trim();
                           if (v && v !== u.nome) atualizar(u, { nome: v });
                         }}
                       />
                     </td>
-                    <td className="text-zinc-600">{u.email}</td>
+                    <td className="font-mono text-zinc-700">{u.usuario}</td>
                     <td className="hidden text-zinc-500 sm:table-cell">{data(u.created_at)}</td>
                     <td>
                       <div className="flex items-center gap-2">
@@ -95,6 +98,7 @@ export default function UsuariosPage() {
                           value={u.papel}
                           disabled={salvando === u.id}
                           onChange={(e) => atualizar(u, { papel: e.target.value as Papel })}
+                          aria-label={`Permissão de ${u.usuario}`}
                         >
                           <option value="pendente">Pendente (sem acesso)</option>
                           <option value="auditor">Auditor</option>
@@ -104,6 +108,11 @@ export default function UsuariosPage() {
                         {u.id === eu.id && <span className="text-xs text-zinc-400">(você)</span>}
                       </div>
                     </td>
+                    <td className="text-right">
+                      <button className="btn-ghost py-1.5 text-xs" onClick={() => setRedefinindo(u)}>
+                        <KeyRound className="h-3.5 w-3.5" /> Redefinir senha
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -112,9 +121,54 @@ export default function UsuariosPage() {
         )}
       </div>
       <p className="mt-4 text-xs text-zinc-500">
-        Novos usuários se cadastram pela tela de login (&quot;Criar cadastro&quot;) e entram como pendentes. O primeiro usuário do sistema
-        é administrador automaticamente.
+        Novos usuários se cadastram pela tela de login (&quot;Criar cadastro&quot;) com nome, usuário e senha, e entram como pendentes. Se
+        alguém esquecer a senha, use &quot;Redefinir senha&quot; e informe a nova senha à pessoa.
       </p>
+
+      {redefinindo && <RedefinirSenha usuario={redefinindo} onFechar={() => setRedefinindo(null)} />}
     </>
+  );
+}
+
+function RedefinirSenha({ usuario, onFechar }: { usuario: Profile; onFechar: () => void }) {
+  const toast = useToast();
+  const [senha, setSenha] = useState("");
+  const [conf, setConf] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+
+  async function salvar(e: React.FormEvent) {
+    e.preventDefault();
+    if (senha.length < 6) return toast.erro("A senha deve ter pelo menos 6 caracteres.");
+    if (senha !== conf) return toast.erro("As senhas não conferem.");
+    setOcupado(true);
+    const { error } = await createClient().rpc("admin_redefinir_senha", { p_usuario_id: usuario.id, p_nova_senha: senha });
+    setOcupado(false);
+    if (error) return toast.erro(mensagemErro(error));
+    toast.sucesso(`Senha de ${usuario.usuario} redefinida.`);
+    onFechar();
+  }
+
+  return (
+    <Modal aberto titulo="Redefinir senha" onFechar={onFechar} largura="max-w-md">
+      <form onSubmit={salvar} className="space-y-4">
+        <p className="text-sm text-zinc-600">
+          Nova senha para <strong>{usuario.nome}</strong> (usuário <span className="font-mono">{usuario.usuario}</span>).
+        </p>
+        <Campo label="Nova senha">
+          <input className="input" type="password" minLength={6} required value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="new-password" />
+        </Campo>
+        <Campo label="Confirmar nova senha">
+          <input className="input" type="password" minLength={6} required value={conf} onChange={(e) => setConf(e.target.value)} autoComplete="new-password" />
+        </Campo>
+        <div className="flex justify-end gap-2">
+          <button type="button" className="btn-outline" onClick={onFechar}>
+            Cancelar
+          </button>
+          <button className="btn-primary" disabled={ocupado}>
+            {ocupado && <Spinner />} Redefinir
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 }

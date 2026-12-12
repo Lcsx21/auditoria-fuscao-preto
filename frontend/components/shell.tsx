@@ -3,6 +3,7 @@
 import {
   ClipboardList,
   ClockArrowLeft,
+  KeyRound,
   LayoutDashboard,
   Menu,
   Plus,
@@ -60,14 +61,25 @@ export function Shell({ perfil, children }: { perfil: Profile; children: React.R
     <div className="border-t border-white/10 p-4">
       <div className="mb-3 flex items-center gap-3">
         <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand font-bold text-ink">
-          {(perfil.nome || perfil.email).charAt(0).toUpperCase()}
+          {(perfil.nome || perfil.usuario).charAt(0).toUpperCase()}
         </div>
         <div className="min-w-0">
           <div className="truncate text-sm font-semibold text-white">{perfil.nome}</div>
-          <div className="truncate text-xs text-zinc-500">{perfil.papel === "admin" ? "Administrador" : "Auditor"}</div>
+          <div className="truncate text-xs text-zinc-500">
+            {perfil.usuario} · {perfil.papel === "admin" ? "Administrador" : "Auditor"}
+          </div>
         </div>
       </div>
-      <BotaoSair className="btn w-full border border-white/15 text-zinc-300 hover:bg-white/10 hover:text-white" />
+      <div className="flex gap-2">
+        <Link
+          href="/auth/nova-senha"
+          className="btn flex-1 border border-white/15 text-zinc-300 hover:bg-white/10 hover:text-white"
+          title="Alterar minha senha"
+        >
+          <KeyRound className="h-4 w-4" /> Senha
+        </Link>
+        <BotaoSair className="btn flex-1 border border-white/15 text-zinc-300 hover:bg-white/10 hover:text-white" />
+      </div>
     </div>
   );
 

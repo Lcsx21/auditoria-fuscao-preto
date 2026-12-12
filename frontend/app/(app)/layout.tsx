@@ -9,7 +9,7 @@ import { Spinner } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/types";
 
-type Estado = { tipo: "carregando" } | { tipo: "pendente"; email: string } | { tipo: "ok"; perfil: Profile };
+type Estado = { tipo: "carregando" } | { tipo: "pendente"; usuario: string } | { tipo: "ok"; perfil: Profile };
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -28,11 +28,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       }
       const { data: perfil } = await sb
         .from("profiles")
-        .select("id, nome, email, papel, created_at")
+        .select("id, nome, usuario, papel, created_at")
         .eq("id", user.id)
         .maybeSingle<Profile>();
       if (!ativo) return;
-      if (!perfil || perfil.papel === "pendente") setEstado({ tipo: "pendente", email: user.email ?? "" });
+      if (!perfil || perfil.papel === "pendente") setEstado({ tipo: "pendente", usuario: perfil?.usuario ?? "" });
       else setEstado({ tipo: "ok", perfil });
     })();
 
@@ -67,7 +67,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="mx-auto mb-4 h-1.5 w-12 bg-brand" />
             <h1 className="font-display text-2xl font-bold uppercase">Acesso aguardando aprovação</h1>
             <p className="mt-3 text-sm text-zinc-600">
-              Seu cadastro{estado.email ? ` (${estado.email})` : ""} foi recebido. Um administrador precisa liberar seu acesso em{" "}
+              Seu cadastro{estado.usuario ? ` (usuário ${estado.usuario})` : ""} foi recebido. Um administrador precisa liberar seu acesso em{" "}
               <strong>Usuários</strong>. Depois disso, entre novamente.
             </p>
             <BotaoSair className="btn-dark mt-6" />
