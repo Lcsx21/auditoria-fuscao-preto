@@ -94,7 +94,7 @@ function Formulario() {
         </Campo>
 
         {abertas.length > 0 && (
-          <div className="rounded-lg border border-brand bg-brand-soft px-4 py-3 text-sm">
+          <div className="border-l-4 border-brand bg-white px-4 py-3 text-sm ring-1 ring-linha">
             Esta loja já tem auditoria em andamento:{" "}
             {abertas.map((a, i) => (
               <span key={a.id}>

@@ -200,7 +200,7 @@ export function MinuciosoForm({
           </span>
           <input
             ref={codigoRef}
-            className={`input font-mono ${err("codigo_produto")}`}
+            className={`input num ${err("codigo_produto")}`}
             value={v.codigo_produto}
             onChange={set("codigo_produto")}
             onBlur={buscarProduto}
@@ -219,7 +219,7 @@ export function MinuciosoForm({
         <label className="block lg:col-span-3">
           <span className="label">Custo unitário (R$) *</span>
           <input
-            className={`input text-right tabular-nums ${err("custo")}`}
+            className={`input num text-right ${err("custo")}`}
             value={v.custo}
             onChange={set("custo")}
             inputMode="decimal"
@@ -230,7 +230,7 @@ export function MinuciosoForm({
         <label className="block lg:col-span-2">
           <span className="label">Qtd. faltante *</span>
           <input
-            className={`input text-right tabular-nums ${err("qtd")}`}
+            className={`input num text-right ${err("qtd")}`}
             value={v.qtd}
             onChange={set("qtd")}
             inputMode="decimal"
@@ -240,7 +240,7 @@ export function MinuciosoForm({
         </label>
         <div className="lg:col-span-2">
           <span className="label">Total</span>
-          <div className="flex h-[38px] items-center justify-end rounded-lg bg-ink px-3 font-semibold text-brand tabular-nums">
+          <div className="num flex h-10 items-center justify-end rounded-[3px] border border-ink bg-zinc-50 px-3 text-base font-semibold">
             {total !== null ? moeda(total) : "—"}
           </div>
         </div>

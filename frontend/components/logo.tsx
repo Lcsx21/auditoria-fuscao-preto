@@ -1,15 +1,12 @@
-export function Logo({ compacto = false }: { compacto?: boolean }) {
+/** Marca: bloco amarelo + nome por extenso. */
+export function Logo({ compacto = false, claro = true }: { compacto?: boolean; claro?: boolean }) {
   return (
-    <div className="flex items-center gap-3">
-      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand">
-        <span className="font-display text-xl leading-none font-extrabold text-ink">MA</span>
-        <span className="absolute -right-1 -bottom-1 h-3 w-3 rounded-sm border-2 border-ink bg-white" />
-      </div>
+    <div className="flex items-center gap-2.5">
+      <span className="h-[18px] w-[18px] shrink-0 bg-brand" aria-hidden />
       {!compacto && (
-        <div className="leading-none">
-          <div className="font-display text-[11px] font-semibold tracking-[0.25em] text-zinc-400 uppercase">Minha</div>
-          <div className="font-display text-xl font-extrabold tracking-tight text-white uppercase">Auditoria</div>
-        </div>
+        <span className={`text-[17px] leading-none font-semibold tracking-tight ${claro ? "text-white" : "text-ink"}`}>
+          Minha Auditoria
+        </span>
       )}
     </div>
   );

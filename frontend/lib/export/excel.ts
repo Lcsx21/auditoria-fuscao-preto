@@ -111,15 +111,15 @@ export async function exportarExcel(d: DadosRelatorio) {
   ];
 
   // Cabeçalho
-  bloco(ws, 1, 1, COLS, SISTEMA, { font: { bold: true, size: 9, color: { argb: AMARELO } }, fill: PRETO, align: { indent: 1 } });
+  bloco(ws, 1, 1, COLS, "Minha Auditoria", { font: { bold: true, size: 9, color: { argb: AMARELO } }, fill: PRETO, align: { indent: 1 } });
   ws.getRow(1).height = 18;
-  bloco(ws, 2, 1, COLS, "RELATÓRIO DE MINUCIOSOS", {
+  bloco(ws, 2, 1, COLS, "Relatório de minuciosos", {
     font: { bold: true, size: 18, color: { argb: BRANCO } },
     fill: PRETO,
     align: { indent: 1 },
   });
   ws.getRow(2).height = 30;
-  bloco(ws, 3, 1, COLS, `Auditoria nº ${d.auditoria.numero}  ·  Loja ${d.loja.codigo} - ${d.loja.nome}  ·  ${status}`, {
+  bloco(ws, 3, 1, COLS, `Auditoria Nº ${String(d.auditoria.numero).padStart(4, "0")}  ·  Loja ${d.loja.codigo} - ${d.loja.nome}  ·  ${status}`, {
     font: { size: 10, color: { argb: "FFBDBDBD" } },
     fill: PRETO,
     align: { indent: 1 },
@@ -144,9 +144,9 @@ export async function exportarExcel(d: DadosRelatorio) {
     const [k2, v2] = pares[i + 1];
     const rotulo = { font: { bold: true, size: 9, color: { argb: CINZA_TEXTO } }, border: bordaBaixo() };
     const valor = { font: { size: 10 }, border: bordaBaixo(), align: { wrapText: true } };
-    bloco(ws, r, 1, 1, k1.toUpperCase(), rotulo);
+    bloco(ws, r, 1, 1, k1, rotulo);
     bloco(ws, r, 2, 4, v1, valor);
-    bloco(ws, r, 5, 5, k2.toUpperCase(), rotulo);
+    bloco(ws, r, 5, 5, k2, rotulo);
     bloco(ws, r, 6, 8, v2, valor);
     ws.getRow(r).height = 19;
   }
@@ -154,10 +154,10 @@ export async function exportarExcel(d: DadosRelatorio) {
   const linhaCab = 6 + pares.length / 2 + 1;
   ws.getRow(linhaCab - 1).height = 10;
   const cab = ["Setor", "Chefe do setor", "Código", "Descrição", "Fabricante", "Custo unitário", "Qtd. faltante", "Total"];
-  cab.forEach((t, i) => (ws.getCell(linhaCab, i + 1).value = t.toUpperCase()));
+  cab.forEach((t, i) => (ws.getCell(linhaCab, i + 1).value = t));
   ws.getRow(linhaCab).height = 24;
   faixa(ws, linhaCab, 1, COLS, (c) => {
-    c.font = fonte({ bold: true, size: 9, color: { argb: AMARELO } });
+    c.font = fonte({ bold: true, size: 10, color: { argb: BRANCO } });
     c.fill = fill(PRETO);
     c.alignment = { vertical: "middle", horizontal: "left", indent: 1, wrapText: true };
     c.border = { bottom: { style: "medium", color: { argb: AMARELO } } };
@@ -170,7 +170,7 @@ export async function exportarExcel(d: DadosRelatorio) {
 
   for (const g of grupos) {
     // Faixa do setor
-    bloco(ws, r, 1, COLS, `${g.setor.toUpperCase()}${g.chefes.length ? `   ·   Chefe: ${g.chefes.join(", ")}` : ""}   ·   ${g.itens.length} ${g.itens.length === 1 ? "item" : "itens"}`, {
+    bloco(ws, r, 1, COLS, `${g.setor}${g.chefes.length ? `   ·   Chefe: ${g.chefes.join(", ")}` : ""}   ·   ${g.itens.length} ${g.itens.length === 1 ? "item" : "itens"}`, {
       font: { bold: true, size: 10, color: { argb: AMARELO } },
       fill: GRAFITE,
       align: { indent: 1 },
@@ -239,7 +239,7 @@ export async function exportarExcel(d: DadosRelatorio) {
 
   const ultimaLinhaDados = Math.max(r - 1, primeiraLinhaDados);
   const linhaTotal = r;
-  bloco(ws, r, 1, 6, "TOTAL GERAL", {
+  bloco(ws, r, 1, 6, "Total geral", {
     font: { bold: true, size: 12, color: { argb: AMARELO } },
     fill: PRETO,
     align: { horizontal: "right", indent: 1 },
@@ -275,12 +275,12 @@ export async function exportarExcel(d: DadosRelatorio) {
 
   preto(1, 14);
   preto(2, 18);
-  bloco(capa, 2, C1, C6, SISTEMA, { font: { bold: true, size: 10, color: { argb: AMARELO } }, fill: PRETO });
+  bloco(capa, 2, C1, C6, "Minha Auditoria", { font: { bold: true, size: 10, color: { argb: AMARELO } }, fill: PRETO });
   preto(3, 12);
   preto(4, 34);
-  bloco(capa, 4, C1, C6, "RELATÓRIO DE", { font: { bold: true, size: 26, color: { argb: BRANCO } }, fill: PRETO });
+  bloco(capa, 4, C1, C6, "Relatório de", { font: { bold: true, size: 26, color: { argb: BRANCO } }, fill: PRETO });
   preto(5, 34);
-  bloco(capa, 5, C1, C6, "MINUCIOSOS", { font: { bold: true, size: 26, color: { argb: AMARELO } }, fill: PRETO });
+  bloco(capa, 5, C1, C6, "minuciosos", { font: { bold: true, size: 26, color: { argb: AMARELO } }, fill: PRETO });
   preto(6, 20);
   bloco(capa, 6, C1, C6, "Falta de produtos, agrupada por setor", {
     font: { size: 11, color: { argb: "FFBDBDBD" } },
@@ -288,9 +288,9 @@ export async function exportarExcel(d: DadosRelatorio) {
   });
   preto(7, 16);
   preto(8, 14);
-  bloco(capa, 8, C1, C1, "LOJA", { font: { bold: true, size: 8, color: { argb: "FF9A9A9A" } }, fill: PRETO });
-  bloco(capa, 8, 6, C6, "AUDITORIA Nº", {
-    font: { bold: true, size: 8, color: { argb: "FF9A9A9A" } },
+  bloco(capa, 8, C1, C1, "Loja", { font: { size: 9, color: { argb: "FF9A9A9A" } }, fill: PRETO });
+  bloco(capa, 8, 6, C6, "Auditoria", {
+    font: { size: 9, color: { argb: "FF9A9A9A" } },
     fill: PRETO,
     align: { horizontal: "right" },
   });
@@ -299,8 +299,8 @@ export async function exportarExcel(d: DadosRelatorio) {
     font: { bold: true, size: 17, color: { argb: BRANCO } },
     fill: PRETO,
   });
-  bloco(capa, 9, 6, C6, d.auditoria.numero, {
-    font: { bold: true, size: 26, color: { argb: AMARELO } },
+  bloco(capa, 9, 6, C6, `Nº ${String(d.auditoria.numero).padStart(4, "0")}`, {
+    font: { bold: true, size: 22, color: { argb: AMARELO } },
     fill: PRETO,
     align: { horizontal: "right" },
   });
@@ -312,19 +312,19 @@ export async function exportarExcel(d: DadosRelatorio) {
   // Indicadores (ligados às fórmulas da aba Minuciosos)
   const kpis: { rotulo: string; valor: Cell["value"]; fmt?: string; cols: [number, number]; destaque?: boolean }[] = [
     {
-      rotulo: "ITENS REGISTRADOS",
+      rotulo: "Itens registrados",
       valor: d.minuciosos.length, // vira fórmula depois que o resumo é montado
       cols: [2, 2],
     },
-    { rotulo: "SETORES", valor: grupos.length, cols: [3, 3] },
+    { rotulo: "Setores", valor: grupos.length, cols: [3, 3] },
     {
-      rotulo: "QUANTIDADE FALTANTE",
+      rotulo: "Quantidade faltante",
       valor: { formula: `Minuciosos!G${linhaTotal}`, result: qtdGeral },
       fmt: FMT_QTD,
       cols: [4, 5],
     },
     {
-      rotulo: "VALOR TOTAL DAS FALTAS",
+      rotulo: "Valor total das faltas",
       valor: { formula: `Minuciosos!H${linhaTotal}`, result: somaGeral },
       fmt: FMT_MOEDA,
       cols: [6, 7],
@@ -334,7 +334,7 @@ export async function exportarExcel(d: DadosRelatorio) {
   for (const k of kpis) {
     const cor = k.destaque ? AMARELO : CINZA_KPI;
     bloco(capa, 13, k.cols[0], k.cols[1], k.rotulo, {
-      font: { bold: true, size: 8, color: { argb: k.destaque ? PRETO : CINZA_TEXTO } },
+      font: { size: 9, color: { argb: k.destaque ? PRETO : CINZA_TEXTO } },
       fill: cor,
       align: { indent: 1, vertical: "bottom" },
     });
@@ -357,7 +357,7 @@ export async function exportarExcel(d: DadosRelatorio) {
     });
     capa.getRow(linha).height = 20;
   };
-  titulo(16, "DADOS DA AUDITORIA");
+  titulo(16, "Dados da auditoria");
   const dados: [string, string][] = [
     ["Endereço", d.loja.endereco || "-"],
     ["Responsável da loja", d.loja.responsavel || "-"],
@@ -375,18 +375,18 @@ export async function exportarExcel(d: DadosRelatorio) {
   capa.getRow(23).height = 14;
 
   // Resumo por setor (fórmulas sobre a aba Minuciosos)
-  titulo(24, "RESUMO POR SETOR");
+  titulo(24, "Resumo por setor");
   const cabResumo: [number, number, string, "left" | "right"][] = [
-    [2, 2, "SETOR", "left"],
-    [3, 4, "CHEFE(S)", "left"],
-    [5, 5, "ITENS", "right"],
-    [6, 6, "QTD. FALTANTE", "right"],
-    [7, 7, "TOTAL", "right"],
+    [2, 2, "Setor", "left"],
+    [3, 4, "Chefe(s)", "left"],
+    [5, 5, "Itens", "right"],
+    [6, 6, "Qtd. faltante", "right"],
+    [7, 7, "Total", "right"],
   ];
   const linhaCabResumo = 25;
   for (const [de, ate, t, h] of cabResumo) {
     bloco(capa, linhaCabResumo, de, ate, t, {
-      font: { bold: true, size: 8, color: { argb: AMARELO } },
+      font: { bold: true, size: 9, color: { argb: BRANCO } },
       fill: PRETO,
       align: { horizontal: h, indent: 1 },
     });
@@ -422,7 +422,7 @@ export async function exportarExcel(d: DadosRelatorio) {
   // Itens registrados = soma da coluna "Itens" do resumo
   capa.getCell(14, 2).value = { formula: `SUM(E${iniResumo}:E${fimResumo})`, result: d.minuciosos.length };
 
-  bloco(capa, rr, 2, 4, "TOTAL GERAL", { font: { bold: true, color: { argb: AMARELO } }, fill: PRETO, align: { indent: 1 } });
+  bloco(capa, rr, 2, 4, "Total geral", { font: { bold: true, color: { argb: AMARELO } }, fill: PRETO, align: { indent: 1 } });
   bloco(capa, rr, 5, 5, { formula: `SUM(E${iniResumo}:E${fimResumo})`, result: d.minuciosos.length }, {
     font: { bold: true, color: { argb: BRANCO } },
     fill: PRETO,

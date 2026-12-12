@@ -18,7 +18,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { MinuciosoForm } from "@/components/minucioso-form";
 import { useToast } from "@/components/toast";
-import { Campo, Carregando, Confirmar, Modal, Spinner, StatusBadge, Vazio } from "@/components/ui";
+import { Campo, Carregando, Confirmar, Modal, Spinner, StatusBadge, Vazio, Folio } from "@/components/ui";
 import { useUsuario } from "@/components/usuario-context";
 import { agruparPorSetor, type DadosRelatorio } from "@/lib/export/dados";
 import {
@@ -271,86 +271,86 @@ function AuditoriaDetalhe() {
       </Link>
 
       {/* Cabeçalho da auditoria */}
-      <section className="card mb-5 overflow-hidden">
-        <div className="flex flex-col gap-4 bg-ink p-5 text-white lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-4">
-            <div className="font-display text-5xl leading-none font-extrabold text-brand">#{auditoria.numero}</div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Link href={`/lojas/ver?id=${loja.id}`} className="font-display text-2xl font-bold uppercase hover:underline">
-                  {loja.nome}
-                </Link>
-                <StatusBadge status={auditoria.status} />
-              </div>
-              <div className="text-sm text-zinc-400">
-                Loja {loja.codigo} · Auditor <span className="text-white">{auditoria.auditor_nome}</span>
-              </div>
+      <section className="mb-6 border-b border-linha pb-6">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <Folio numero={auditoria.numero} className="text-sm font-medium text-zinc-500" />
+            <h1 className="page-title mt-1">
+              <Link href={`/lojas/ver?id=${loja.id}`} className="hover:underline">
+                {loja.nome}
+              </Link>
+            </h1>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-zinc-600">
+              <span>Loja {loja.codigo}</span>
+              <span>Auditor: {auditoria.auditor_nome}</span>
+              <StatusBadge status={auditoria.status} />
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button className="btn border border-white/20 text-white hover:bg-white/10" disabled={semItens || !!exportando} onClick={() => exportar("excel")}>
-              {exportando === "excel" ? <Spinner /> : <FileSpreadsheet className="h-4 w-4" />} Excel
+            <button className="btn-outline" disabled={semItens || !!exportando} onClick={() => exportar("excel")}>
+              {exportando === "excel" ? <Spinner /> : <FileSpreadsheet className="h-4 w-4" strokeWidth={1.75} />} Excel
             </button>
-            <button className="btn border border-white/20 text-white hover:bg-white/10" disabled={semItens || !!exportando} onClick={() => exportar("pdf")}>
-              {exportando === "pdf" ? <Spinner /> : <FileText className="h-4 w-4" />} PDF consolidado
+            <button className="btn-outline" disabled={semItens || !!exportando} onClick={() => exportar("pdf")}>
+              {exportando === "pdf" ? <Spinner /> : <FileText className="h-4 w-4" strokeWidth={1.75} />} PDF consolidado
             </button>
             <button
-              className="btn border border-white/20 text-white hover:bg-white/10"
+              className="btn-outline"
               disabled={semItens || !!exportando}
               onClick={() => exportar("individuais")}
               title="Um PDF com uma página por minucioso, no modelo do relatório individual"
             >
-              {exportando === "individuais" ? <Spinner /> : <Printer className="h-4 w-4" />} PDFs individuais
+              {exportando === "individuais" ? <Spinner /> : <Printer className="h-4 w-4" strokeWidth={1.75} />} PDFs individuais
             </button>
             {aberta ? (
               <button className="btn-primary" onClick={() => setConfirmarFinalizar(true)}>
-                <CircleCheck className="h-4 w-4" /> Finalizar
+                <CircleCheck className="h-4 w-4" strokeWidth={1.75} /> Finalizar
               </button>
             ) : (
               usuario.isAdmin && (
-                <button className="btn-primary" onClick={() => setConfirmarReabrir(true)}>
-                  <RotateCcw className="h-4 w-4" /> Reabrir
+                <button className="btn-dark" onClick={() => setConfirmarReabrir(true)}>
+                  <RotateCcw className="h-4 w-4" strokeWidth={1.75} /> Reabrir
                 </button>
               )
             )}
           </div>
         </div>
 
-        <dl className="grid grid-cols-2 gap-4 p-5 text-sm md:grid-cols-6">
-          <div>
-            <dt className="label">Início</dt>
-            <dd>{dataHora(auditoria.data_inicio)}</dd>
-          </div>
-          <div>
-            <dt className="label">Fim</dt>
-            <dd>{dataHora(auditoria.data_fim)}</dd>
-          </div>
-          <div>
-            <dt className="label">Itens</dt>
-            <dd className="text-lg font-semibold tabular-nums">{itens.length}</dd>
-          </div>
-          <div>
-            <dt className="label">Qtd. faltante</dt>
-            <dd className="text-lg font-semibold tabular-nums">{quantidade(qtdGeral)}</dd>
-          </div>
-          <div className="col-span-2">
-            <dt className="label">Valor total das faltas</dt>
-            <dd className="font-display text-3xl leading-none font-bold tabular-nums">{moeda(totalGeral)}</dd>
+        <dl className="card mt-6 grid grid-cols-2 md:grid-cols-6">
+          {(
+            [
+              ["Início", dataHora(auditoria.data_inicio), false],
+              ["Fim", dataHora(auditoria.data_fim), false],
+              ["Itens", String(itens.length), true],
+              ["Qtd. faltante", quantidade(qtdGeral), true],
+            ] as const
+          ).map(([rotulo, valor, numero], i) => (
+            <div key={rotulo} className={`border-linha px-5 py-4 ${i % 2 === 0 ? "border-r" : "md:border-r"} border-b md:border-b-0`}>
+              <dt className="text-xs text-zinc-500">{rotulo}</dt>
+              <dd className={`mt-1.5 ${numero ? "num text-2xl leading-none font-semibold" : "text-sm"}`}>{valor}</dd>
+            </div>
+          ))}
+          <div className="col-span-2 flex items-end justify-between gap-4 px-5 py-4">
+            <div>
+              <dt className="text-xs text-zinc-500">Valor total das faltas</dt>
+              <dd className="num mt-1.5 text-[32px] leading-none font-semibold">{moeda(totalGeral)}</dd>
+            </div>
+            <span className="mb-1 h-1 w-8 shrink-0 bg-brand" aria-hidden />
           </div>
         </dl>
-        <div className="flex flex-wrap gap-2 border-t border-zinc-100 px-5 py-3">
+
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           {aberta && (
-            <button className="btn-ghost py-1.5 text-xs" onClick={() => setEditandoCab(true)}>
+            <button className="inline-flex items-center gap-1.5 text-zinc-600 hover:text-ink" onClick={() => setEditandoCab(true)}>
               <Pencil className="h-3.5 w-3.5" /> Editar auditor / horário
             </button>
           )}
           {usuario.isAdmin && (
-            <button className="btn-ghost py-1.5 text-xs text-red-600 hover:bg-red-50" onClick={() => setConfirmarExcluirAud(true)}>
+            <button className="inline-flex items-center gap-1.5 text-red-700 hover:text-red-800" onClick={() => setConfirmarExcluirAud(true)}>
               <Trash className="h-3.5 w-3.5" /> Excluir auditoria
             </button>
           )}
           {!aberta && (
-            <span className="inline-flex items-center gap-1.5 px-2 text-xs text-zinc-500">
+            <span className="inline-flex items-center gap-1.5 text-zinc-500">
               <Lock className="h-3.5 w-3.5" /> Auditoria finalizada: registros bloqueados para edição
               {usuario.isAdmin ? " (reabra para alterar)." : ". Somente um administrador pode reabrir."}
             </span>
@@ -360,36 +360,44 @@ function AuditoriaDetalhe() {
 
       {/* Cadastro rápido */}
       {aberta && (
-        <section className="card mb-5 border-l-4 border-l-brand p-5">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-display text-lg font-bold uppercase">Registrar minucioso</h2>
+        <section className="mb-8">
+          <h2 className="secao-titulo mb-3">Registrar minucioso</h2>
+          <div className="card border-t-2 border-t-ink p-5">
+            <MinuciosoForm modo="rapido" sugestoes={sugestoesAtuais} rascunhoKey={`fp:rascunho:${id}`} onSalvar={adicionar} />
           </div>
-          <MinuciosoForm modo="rapido" sugestoes={sugestoesAtuais} rascunhoKey={`fp:rascunho:${id}`} onSalvar={adicionar} />
         </section>
       )}
 
       {/* Subtotais por setor */}
       {grupos.length > 0 && (
-        <section className="mb-5 flex gap-3 overflow-x-auto pb-1">
-          {grupos.map((g) => (
-            <button
-              key={g.setor}
-              onClick={() => setBusca(busca === g.setor ? "" : g.setor)}
-              className={`card min-w-44 shrink-0 px-4 py-3 text-left transition hover:border-ink ${busca === g.setor ? "border-ink ring-2 ring-brand" : ""}`}
-            >
-              <div className="truncate text-xs font-semibold text-zinc-500 uppercase">{g.setor}</div>
-              <div className="mt-1 text-lg font-semibold tabular-nums">{moeda(g.total)}</div>
-              <div className="text-xs text-zinc-500">
-                {g.itens.length} item(ns){g.chefes.length ? ` · ${g.chefes.join(", ")}` : ""}
-              </div>
-            </button>
-          ))}
+        <section className="mb-8">
+          <h2 className="secao-titulo mb-3">Subtotal por setor</h2>
+          <div className="card flex overflow-x-auto">
+            {grupos.map((g) => (
+              <button
+                key={g.setor}
+                onClick={() => setBusca(busca === g.setor ? "" : g.setor)}
+                aria-pressed={busca === g.setor}
+                className={`min-w-48 shrink-0 border-r border-linha px-5 py-4 text-left transition-colors last:border-r-0 hover:bg-zinc-50 ${
+                  busca === g.setor ? "bg-brand-soft shadow-[inset_0_-2px_0_var(--color-brand)]" : ""
+                }`}
+              >
+                <div className="truncate text-sm font-medium">{g.setor}</div>
+                <div className="num mt-2 text-xl leading-none font-semibold">{moeda(g.total)}</div>
+                <div className="mt-1.5 truncate text-xs text-zinc-500">
+                  {g.itens.length} {g.itens.length === 1 ? "item" : "itens"}
+                  {g.chefes.length ? ` · ${g.chefes.join(", ")}` : ""}
+                </div>
+              </button>
+            ))}
+          </div>
         </section>
       )}
 
       {/* Lista */}
+      <h2 className="secao-titulo mb-3">Minuciosos registrados</h2>
       <section className="card">
-        <div className="flex flex-col gap-3 border-b border-zinc-200 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-linha p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full max-w-sm">
             <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <input
@@ -401,7 +409,7 @@ function AuditoriaDetalhe() {
           </div>
           <div className="flex items-center gap-2 text-sm">
             <span className="text-zinc-500">Ordenar</span>
-            <select className="input w-auto py-1.5" value={ordem} onChange={(e) => setOrdem(e.target.value as Ordem)}>
+            <select className="input w-auto" value={ordem} onChange={(e) => setOrdem(e.target.value as Ordem)}>
               <option value="recentes">Mais recentes</option>
               <option value="setor">Por setor</option>
               <option value="valor">Maior valor</option>
@@ -436,14 +444,14 @@ function AuditoriaDetalhe() {
                     <tr key={m.id}>
                       <td className="font-medium">{m.setor}</td>
                       <td className="hidden text-zinc-600 lg:table-cell">{m.chefe_setor || "—"}</td>
-                      <td className="font-mono">{m.codigo_produto}</td>
+                      <td className="num font-medium">{m.codigo_produto}</td>
                       <td className="max-w-xs truncate" title={m.descricao}>
                         {m.descricao || "—"}
                       </td>
                       <td className="hidden text-zinc-600 xl:table-cell">{m.fabricante || "—"}</td>
-                      <td className="text-right tabular-nums">{moeda(m.custo_unitario)}</td>
-                      <td className="text-right font-semibold text-red-700 tabular-nums">{quantidade(m.quantidade_faltante)}</td>
-                      <td className="text-right font-semibold tabular-nums">{moeda(m.total)}</td>
+                      <td className="num text-right">{moeda(m.custo_unitario)}</td>
+                      <td className="num text-right font-semibold text-red-700">{quantidade(m.quantidade_faltante)}</td>
+                      <td className="num text-right font-semibold">{moeda(m.total)}</td>
                       <td>
                         <div className="flex justify-end gap-0.5">{acoes(m)}</div>
                       </td>
@@ -454,12 +462,12 @@ function AuditoriaDetalhe() {
             </div>
 
             {/* Celular: cartões */}
-            <ul className="divide-y divide-zinc-100 md:hidden">
+            <ul className="divide-y divide-linha md:hidden">
               {filtrados.map((m) => (
                 <li key={m.id} className="px-4 py-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="font-mono text-sm font-semibold">{m.codigo_produto}</div>
+                      <div className="num text-sm font-semibold">{m.codigo_produto}</div>
                       <div className="truncate text-sm">{m.descricao || "—"}</div>
                       <div className="text-xs text-zinc-500">
                         {m.setor}
@@ -479,11 +487,11 @@ function AuditoriaDetalhe() {
               ))}
             </ul>
 
-            <div data-testid="total-lista" className="flex items-center justify-between gap-6 rounded-b-xl bg-brand-soft px-4 py-3 font-semibold md:justify-end">
-              <span className="text-xs text-zinc-600 uppercase">
+            <div data-testid="total-lista" className="flex items-center justify-between gap-6 border-t-2 border-ink px-4 py-3.5 font-semibold md:justify-end">
+              <span className="text-sm font-medium text-zinc-600">
                 {busca ? `Total filtrado (${filtrados.length} itens)` : `Total geral (${itens.length} itens)`}
               </span>
-              <span className="text-base tabular-nums">{moeda(totalFiltrado)}</span>
+              <span className="num text-xl">{moeda(totalFiltrado)}</span>
             </div>
           </>
         )}

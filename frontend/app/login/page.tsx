@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, AtSign, CircleExclamationPoint, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CampoAuth } from "@/components/auth/campo-auth";
@@ -114,16 +114,14 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-dvh flex-col bg-paper lg:grid lg:grid-cols-[1.05fr_1fr]">
+    <main className="flex min-h-dvh flex-col bg-white lg:grid lg:grid-cols-[1.05fr_1fr]">
       <PainelMarca />
 
-      <section className="relative flex flex-1 items-start justify-center px-5 py-8 sm:items-center sm:px-8 lg:py-12">
-        <div className="w-full max-w-[420px] rounded-2xl bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_40px_-12px_rgba(0,0,0,0.12)] ring-1 ring-zinc-200/80 sm:p-9">
-          <div className="mb-7">
-            <h2 className="font-display text-[2rem] leading-none font-extrabold tracking-tight uppercase">
-              {cadastro ? "Criar acesso" : "Entrar"}
-            </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-zinc-500">
+      <section className="flex flex-1 items-start justify-center px-6 py-10 sm:items-center sm:px-10 lg:py-12">
+        <div className="w-full max-w-[400px]">
+          <div className="mb-8 border-b border-linha pb-6">
+            <h2 className="text-[28px] leading-tight font-semibold tracking-tight">{cadastro ? "Criar acesso" : "Entrar"}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-600">
               {cadastro
                 ? "Cadastre-se para acessar a plataforma. Seu acesso será liberado após aprovação de um administrador."
                 : "Use seu usuário e senha de auditor."}
@@ -134,82 +132,66 @@ export default function LoginPage() {
             {cadastro && (
               <CampoAuth
                 label="Nome completo"
-                icone={UserRound}
                 value={nome}
                 onChange={alterar("nome", setNome)}
                 autoComplete="name"
-                placeholder="Como você quer ser identificado"
                 erro={erros.nome}
               />
             )}
             <CampoAuth
               label="Usuário"
-              icone={AtSign}
               value={usuario}
               onChange={alterar("usuario", setUsuario)}
               autoComplete="username"
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              placeholder={cadastro ? "ex.: joao.silva" : "Seu usuário"}
+              placeholder={cadastro ? "ex.: joao.silva" : undefined}
               dica={cadastro ? REGRA_USUARIO : undefined}
               erro={erros.usuario}
             />
             <CampoAuth
               label="Senha"
-              icone={LockKeyhole}
               senha
               value={senha}
               onChange={alterar("senha", setSenha)}
               autoComplete={cadastro ? "new-password" : "current-password"}
-              placeholder={cadastro ? "Mínimo de 6 caracteres" : "Sua senha"}
+              dica={cadastro ? "Mínimo de 6 caracteres." : undefined}
               erro={erros.senha}
             />
             {cadastro && (
               <CampoAuth
                 label="Confirmar senha"
-                icone={LockKeyhole}
                 senha
                 value={confirmacao}
                 onChange={alterar("confirmacao", setConfirmacao)}
                 autoComplete="new-password"
-                placeholder="Repita a senha"
                 erro={erros.confirmacao}
               />
             )}
 
             {erroGeral && (
-              <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700">
-                <CircleExclamationPoint aria-hidden className="mt-px h-[18px] w-[18px] shrink-0" />
-                <span>{erroGeral}</span>
+              <div role="alert" className="border-l-4 border-red-700 bg-red-50 px-3.5 py-3 text-sm text-red-800">
+                {erroGeral}
               </div>
             )}
 
             <button
               type="submit"
               disabled={ocupado}
-              className="group mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand font-display text-[17px] font-extrabold tracking-wide text-ink uppercase shadow-[0_6px_18px_-8px_rgba(245,196,0,0.9)] transition duration-150 hover:-translate-y-px hover:bg-[#ffcf0d] hover:shadow-[0_10px_24px_-10px_rgba(245,196,0,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:translate-y-0 active:scale-[0.985] disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0"
+              className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-[3px] bg-brand text-[15px] font-semibold text-ink transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:bg-[#c99f00] disabled:cursor-wait disabled:opacity-70"
             >
-              {ocupado ? (
-                <>
-                  <Spinner />
-                  {cadastro ? "Criando conta…" : "Entrando…"}
-                </>
-              ) : (
-                <>
-                  {cadastro ? "Criar minha conta" : "Entrar"}
-                  <ArrowRight aria-hidden className="h-[18px] w-[18px] transition-transform group-hover:translate-x-0.5" />
-                </>
-              )}
+              {ocupado && <Spinner />}
+              {ocupado ? (cadastro ? "Criando conta..." : "Entrando...") : cadastro ? "Criar minha conta" : "Entrar"}
             </button>
           </form>
 
-          <div className="mt-7 border-t border-zinc-100 pt-5 text-sm">
+          <div className="mt-8 text-sm">
             {cadastro ? (
               <button
                 type="button"
                 onClick={() => trocarModo("entrar")}
-                className="inline-flex items-center gap-1.5 rounded-md font-medium text-zinc-500 transition hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
+                className="inline-flex items-center gap-1.5 text-zinc-600 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
               >
                 <ArrowLeft aria-hidden className="h-4 w-4" />
                 Voltar para o login
@@ -219,7 +201,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => trocarModo("cadastrar")}
-                  className="rounded-md text-zinc-600 underline-offset-4 transition hover:underline focus-visible:outline-2 focus-visible:outline-brand"
+                  className="text-zinc-600 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ink"
                 >
                   Não tem acesso? <strong className="text-ink">Criar cadastro</strong>
                 </button>
@@ -228,12 +210,6 @@ export default function LoginPage() {
             )}
           </div>
 
-          {cadastro && (
-            <p className="mt-5 flex items-center gap-2 text-xs text-zinc-400">
-              <ShieldCheck aria-hidden className="h-4 w-4 shrink-0 text-zinc-400" />
-              Senha criptografada. Acesso liberado só após aprovação.
-            </p>
-          )}
         </div>
       </section>
     </main>

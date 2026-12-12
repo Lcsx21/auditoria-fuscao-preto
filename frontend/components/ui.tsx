@@ -18,24 +18,31 @@ export function Carregando({ texto = "Carregando..." }: { texto?: string }) {
 export function Vazio({ titulo, texto, acao }: { titulo: string; texto?: string; acao?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-      <div className="mb-3 h-1 w-10 rounded bg-brand" />
-      <p className="font-display text-lg font-bold text-ink uppercase">{titulo}</p>
+      <p className="text-[15px] font-semibold text-ink">{titulo}</p>
       {texto && <p className="mt-1 max-w-md text-sm text-zinc-500">{texto}</p>}
       {acao && <div className="mt-4">{acao}</div>}
     </div>
   );
 }
 
-export function StatusBadge({ status }: { status: "em_andamento" | "finalizada" }) {
-  return status === "finalizada" ? (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-0.5 text-xs font-semibold text-white">
-      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Finalizada
-    </span>
-  ) : (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-ink">
-      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ink" /> Em andamento
+/** Situação da auditoria: marcador quadrado + texto, sem pílula colorida. */
+export function StatusBadge({ status, escuro = false }: { status: "em_andamento" | "finalizada"; escuro?: boolean }) {
+  const finalizada = status === "finalizada";
+  return (
+    <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${escuro ? "text-zinc-300" : "text-zinc-700"}`}>
+      <span className={`h-2 w-2 ${finalizada ? (escuro ? "bg-zinc-400" : "bg-zinc-500") : "bg-brand"}`} />
+      {finalizada ? "Finalizada" : "Em andamento"}
     </span>
   );
+}
+
+/** Número da auditoria como numeração de documento: Nº 0002. */
+export function folio(numero: number | string) {
+  return `Nº ${String(numero).padStart(4, "0")}`;
+}
+
+export function Folio({ numero, className = "" }: { numero: number | string; className?: string }) {
+  return <span className={`num whitespace-nowrap ${className}`}>{folio(numero)}</span>;
 }
 
 export function Modal({
@@ -67,17 +74,17 @@ export function Modal({
 
   if (!aberto) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 sm:items-center sm:p-4">
       <div className="absolute inset-0" onClick={onFechar} aria-hidden />
       <div
         ref={ref}
         role="dialog"
         aria-modal="true"
         aria-label={titulo}
-        className={`relative max-h-[92dvh] w-full ${largura} overflow-y-auto rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl`}
+        className={`relative max-h-[92dvh] w-full ${largura} overflow-y-auto rounded-t-[4px] border-t-4 border-ink bg-white sm:rounded-[3px]`}
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-200 bg-white px-5 py-3.5">
-          <h2 className="font-display text-lg font-bold tracking-tight uppercase">{titulo}</h2>
+          <h2 className="text-base font-semibold">{titulo}</h2>
           <button onClick={onFechar} className="btn-icon" aria-label="Fechar">
             <X className="h-5 w-5" />
           </button>
@@ -166,10 +173,10 @@ export function Cabecalho({
   acoes?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-7 flex flex-col gap-3 border-b border-linha pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h1 className="page-title">{titulo}</h1>
-        {sub && <div className="mt-1 text-sm text-zinc-500">{sub}</div>}
+        {sub && <div className="mt-1.5 text-sm text-zinc-500">{sub}</div>}
       </div>
       {acoes && <div className="flex flex-wrap gap-2">{acoes}</div>}
     </div>

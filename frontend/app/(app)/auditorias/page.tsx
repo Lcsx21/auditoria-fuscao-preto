@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useToast } from "@/components/toast";
-import { Cabecalho, Carregando, StatusBadge, Vazio } from "@/components/ui";
+import { Cabecalho, Carregando, StatusBadge, Vazio, folio } from "@/components/ui";
 import { dataHora, mensagemErro, moeda, toNumber } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import type { AuditoriaResumo, Loja } from "@/lib/types";
@@ -135,11 +135,11 @@ function Lista() {
                   <tr key={a.id} className="cursor-pointer" onClick={() => router.push(`/auditorias/ver?id=${a.id}`)}>
                     <td>
                       <Link href={`/auditorias/ver?id=${a.id}`} className="font-semibold underline-offset-4 hover:underline" onClick={(e) => e.stopPropagation()}>
-                        #{a.numero}
+                        {folio(a.numero)}
                       </Link>
                     </td>
                     <td>
-                      <span className="font-mono text-xs text-zinc-500">{a.loja_codigo}</span> {a.loja_nome}
+                      <span className="num text-zinc-500">{a.loja_codigo}</span> · {a.loja_nome}
                     </td>
                     <td className="hidden md:table-cell">{a.auditor_nome}</td>
                     <td className="text-zinc-600">{dataHora(a.data_inicio)}</td>
@@ -147,8 +147,8 @@ function Lista() {
                     <td>
                       <StatusBadge status={a.status} />
                     </td>
-                    <td className="text-right tabular-nums">{a.qtd_itens}</td>
-                    <td className="text-right font-semibold tabular-nums">{moeda(a.valor_total)}</td>
+                    <td className="num text-right">{a.qtd_itens}</td>
+                    <td className="num text-right font-semibold">{moeda(a.valor_total)}</td>
                   </tr>
                 ))}
               </tbody>

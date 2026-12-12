@@ -55,7 +55,7 @@ export default function UsuariosPage() {
       <Cabecalho titulo="Usuários" sub="Aprove novos cadastros, defina permissões e redefina senhas." />
 
       {pendentes.length > 0 && (
-        <div className="mb-5 rounded-xl border border-brand bg-brand-soft px-5 py-4 text-sm">
+        <div className="mb-6 border-l-4 border-brand bg-white px-5 py-4 text-sm ring-1 ring-linha">
           <strong>{pendentes.length}</strong> cadastro(s) aguardando aprovação. Altere a permissão para <strong>Auditor</strong> para liberar
           o acesso.
         </div>
@@ -90,7 +90,7 @@ export default function UsuariosPage() {
                         }}
                       />
                     </td>
-                    <td className="font-mono text-zinc-700">{u.usuario}</td>
+                    <td className="num text-zinc-700">{u.usuario}</td>
                     <td className="hidden text-zinc-500 sm:table-cell">{data(u.created_at)}</td>
                     <td>
                       <div className="flex items-center gap-2">
@@ -146,7 +146,7 @@ export default function UsuariosPage() {
         textoConfirmar="Remover usuário"
         mensagem={
           <>
-            Remover <strong>{removendo?.nome}</strong> (usuário <span className="font-mono">{removendo?.usuario}</span>)? A pessoa perde o
+            Remover <strong>{removendo?.nome}</strong> (usuário <span className="num">{removendo?.usuario}</span>)? A pessoa perde o
             acesso imediatamente e o nome de usuário fica livre para um novo cadastro. Lojas, auditorias e minuciosos registrados por ela
             continuam no sistema.
           </>
@@ -189,7 +189,7 @@ function RedefinirSenha({ usuario, onFechar }: { usuario: Profile; onFechar: () 
     <Modal aberto titulo="Redefinir senha" onFechar={onFechar} largura="max-w-md">
       <form onSubmit={salvar} className="space-y-4">
         <p className="text-sm text-zinc-600">
-          Nova senha para <strong>{usuario.nome}</strong> (usuário <span className="font-mono">{usuario.usuario}</span>).
+          Nova senha para <strong>{usuario.nome}</strong> (usuário <span className="num">{usuario.usuario}</span>).
         </p>
         <Campo label="Nova senha">
           <input className="input" type="password" minLength={6} required value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="new-password" />

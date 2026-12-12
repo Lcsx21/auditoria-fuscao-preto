@@ -152,7 +152,7 @@ export async function exportarPdfIndividual(d: DadosRelatorio, itens: Minucioso[
   const comCapa = ordenados.length > 1;
   if (comCapa) {
     desenharCapa(doc, d, {
-      titulo: ["MINUCIOSOS", "INDIVIDUAIS"],
+      titulo: ["Minuciosos", "individuais"],
       subtitulo: "Relatório minucioso de falta de produtos - uma folha por item",
       grupos,
     });
@@ -180,7 +180,7 @@ export async function exportarPdfConsolidado(d: DadosRelatorio) {
 
   // Capa
   desenharCapa(doc, d, {
-    titulo: ["RELATÓRIO", "CONSOLIDADO"],
+    titulo: ["Relatório", "consolidado"],
     subtitulo: "Minuciosos de falta de produtos, agrupados por setor",
     grupos,
   });
@@ -192,13 +192,14 @@ export async function exportarPdfConsolidado(d: DadosRelatorio) {
   doc.setFillColor(...AMARELO_MARCA);
   doc.rect(0, 16, pageW, 1.2, "F");
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(13);
-  doc.setTextColor(...AMARELO_MARCA);
-  doc.text(SISTEMA, mx, 10.5);
-  doc.setFontSize(9);
+  doc.setFontSize(12);
   doc.setTextColor(255, 255, 255);
+  doc.text("Minha Auditoria", mx, 10.5);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  doc.setTextColor(200, 200, 200);
   doc.text(
-    `RELATÓRIO CONSOLIDADO  ·  AUDITORIA Nº ${d.auditoria.numero}  ·  LOJA ${d.loja.codigo} - ${d.loja.nome.toUpperCase()}`,
+    `Relatório consolidado  ·  Auditoria Nº ${String(d.auditoria.numero).padStart(4, "0")}  ·  Loja ${d.loja.codigo} - ${d.loja.nome}`,
     pageW - mx,
     10.5,
     { align: "right" },

@@ -1,13 +1,10 @@
 import type { jsPDF as JsPDF } from "jspdf";
-import { SISTEMA } from "@/lib/config";
 import { dataHora, moeda, quantidade } from "@/lib/format";
 import type { DadosRelatorio, GrupoSetor } from "./dados";
 
 type RGB = [number, number, number];
 const PRETO: RGB = [11, 11, 12];
-const GRAFITE: RGB = [26, 26, 28];
 const AMARELO: RGB = [245, 196, 0];
-const CINZA_CLARO: RGB = [244, 244, 242];
 const CINZA_TEXTO: RGB = [110, 110, 112];
 const CINZA_LINHA: RGB = [222, 222, 220];
 
@@ -42,36 +39,13 @@ function textoAjustado(
   doc.text(t, x, y, { align: opts.align ?? "left" });
 }
 
-/** Listras diagonais discretas, recortadas ao retângulo do painel. */
-function listras(doc: JsPDF, px: number, py: number, pw: number, ph: number) {
-  doc.setDrawColor(...GRAFITE);
-  doc.setLineWidth(0.35);
-  for (let x0 = 6; x0 < pw + ph; x0 += 7) {
-    const ini = x0 > pw ? { x: pw, y: x0 - pw } : { x: x0, y: 0 };
-    const fim = x0 - ph >= 0 ? { x: x0 - ph, y: ph } : { x: 0, y: x0 };
-    doc.line(px + ini.x, py + ini.y, px + fim.x, py + fim.y);
-  }
-}
-
 function marca(doc: JsPDF, x: number, y: number) {
   doc.setFillColor(...AMARELO);
-  doc.roundedRect(x, y, 13, 13, 2, 2, "F");
-  doc.setFillColor(255, 255, 255);
-  doc.setDrawColor(...PRETO);
-  doc.setLineWidth(0.6);
-  doc.roundedRect(x + 10.6, y + 10.6, 3.4, 3.4, 0.6, 0.6, "FD");
+  doc.rect(x, y, 5.5, 5.5, "F");
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(13);
-  doc.setTextColor(...PRETO);
-  doc.text("MA", x + 6.5, y + 8.9, { align: "center" });
-  doc.setFontSize(7);
-  doc.setTextColor(150, 150, 150);
-  doc.setCharSpace(1.2);
-  doc.text("MINHA", x + 17, y + 5);
-  doc.setCharSpace(0);
-  doc.setFontSize(13);
+  doc.setFontSize(12);
   doc.setTextColor(255, 255, 255);
-  doc.text("AUDITORIA", x + 17, y + 11);
+  doc.text("Minha Auditoria", x + 9, y + 4.6);
 }
 
 /** Bloco escuro: marca, título, loja e número da auditoria. */
@@ -79,7 +53,6 @@ function painel(doc: JsPDF, d: DadosRelatorio, o: OpcoesCapa, px: number, py: nu
   const mx = 16;
   doc.setFillColor(...PRETO);
   doc.rect(px, py, pw, ph, "F");
-  listras(doc, px, py, pw, ph);
   marca(doc, px + mx, py + 18);
 
   const largura = pw - mx * 2;
@@ -101,30 +74,23 @@ function painel(doc: JsPDF, d: DadosRelatorio, o: OpcoesCapa, px: number, py: nu
   // Loja e número da auditoria, ancorados embaixo do painel
   const base = py + ph - (retrato ? 16 : 22);
   const larguraLoja = retrato ? largura - 50 : largura;
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(7.5);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
   doc.setTextColor(150, 150, 150);
-  doc.setCharSpace(0.8);
-  doc.text("LOJA", px + mx, base - (retrato ? 9 : 30));
-  doc.setCharSpace(0);
+  doc.text("Loja", px + mx, base - (retrato ? 9 : 30));
   doc.setTextColor(255, 255, 255);
   textoAjustado(doc, `${d.loja.codigo} - ${d.loja.nome}`, px + mx, base - (retrato ? 1 : 22), larguraLoja, 17);
 
   const xNum = retrato ? px + pw - mx : px + mx;
   const alin = retrato ? "right" : "left";
-  doc.setFontSize(7.5);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
   doc.setTextColor(150, 150, 150);
-  // Com espaçamento entre letras o alinhamento à direita escapa da margem: compensa a largura extra.
-  const rotuloNum = "AUDITORIA Nº";
-  const esp = 0.8;
-  doc.setCharSpace(esp);
-  const xRotulo = retrato ? xNum - doc.getTextWidth(rotuloNum) - esp * rotuloNum.length : xNum;
-  doc.text(rotuloNum, xRotulo, base - (retrato ? 13 : 9));
-  doc.setCharSpace(0);
+  doc.text("Auditoria", xNum, base - (retrato ? 13 : 9), { align: alin });
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(30);
+  doc.setFontSize(26);
   doc.setTextColor(...AMARELO);
-  doc.text(String(d.auditoria.numero), xNum, base + (retrato ? 0 : 3), { align: alin });
+  doc.text(`Nº ${String(d.auditoria.numero).padStart(4, "0")}`, xNum, base + (retrato ? 0 : 3), { align: alin });
 }
 
 /** Indicadores e dados da auditoria na parte clara. */
@@ -133,10 +99,10 @@ function conteudo(doc: JsPDF, d: DadosRelatorio, o: OpcoesCapa, cx: number, cy: 
   const valor = o.grupos.reduce((s, g) => s + g.total, 0);
   const itens = o.grupos.reduce((s, g) => s + g.itens.length, 0);
   const kpis: [string, string][] = [
-    ["ITENS REGISTRADOS", String(itens)],
-    ["SETORES", String(o.grupos.length)],
-    ["QUANTIDADE FALTANTE", quantidade(qtd)],
-    ["VALOR TOTAL DAS FALTAS", moeda(valor)],
+    ["Itens registrados", String(itens)],
+    ["Setores", String(o.grupos.length)],
+    ["Quantidade faltante", quantidade(qtd)],
+    ["Valor total das faltas", moeda(valor)],
   ];
   const gap = 4;
   const kw = (cw - gap * (colunasKpi - 1)) / colunasKpi;
@@ -147,26 +113,27 @@ function conteudo(doc: JsPDF, d: DadosRelatorio, o: OpcoesCapa, cx: number, cy: 
     const x = cx + col * (kw + gap);
     const y = cy + lin * (kh + gap);
     const destaque = i === kpis.length - 1;
-    doc.setFillColor(...(destaque ? AMARELO : CINZA_CLARO));
-    doc.roundedRect(x, y, kw, kh, 2, 2, "F");
+    // Régua fina no topo de cada número; amarela só no valor total
+    doc.setFillColor(...(destaque ? AMARELO : PRETO));
+    doc.rect(x, y, kw, destaque ? 1.4 : 0.5, "F");
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.setTextColor(...CINZA_TEXTO);
+    textoAjustado(doc, rotulo, x, y + 7, kw - 2, 8, { minimo: 6 });
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(6.8);
-    doc.setTextColor(...(destaque ? PRETO : CINZA_TEXTO));
-    textoAjustado(doc, rotulo, x + 4, y + 7, kw - 8, 6.8, { minimo: 5 });
     doc.setTextColor(...PRETO);
-    textoAjustado(doc, v, x + 4, y + 17.5, kw - 8, 16);
+    textoAjustado(doc, v, x, y + 17.5, kw - 2, 17);
   });
   let y = cy + Math.ceil(kpis.length / colunasKpi) * (kh + gap) + 8;
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(8);
+  doc.setFontSize(10);
   doc.setTextColor(...PRETO);
-  doc.setCharSpace(0.8);
-  doc.text("DADOS DA AUDITORIA", cx, y);
-  doc.setCharSpace(0);
-  doc.setFillColor(...AMARELO);
-  doc.rect(cx, y + 2, 12, 0.9, "F");
-  y += 8;
+  doc.text("Dados da auditoria", cx, y);
+  doc.setDrawColor(...PRETO);
+  doc.setLineWidth(0.4);
+  doc.line(cx, y + 2.5, cx + cw, y + 2.5);
+  y += 4;
 
   const status = d.auditoria.status === "finalizada" ? "Finalizada" : "Em andamento";
   const linhas: [string, string][] = [
@@ -225,6 +192,6 @@ export function desenharCapa(doc: JsPDF, d: DadosRelatorio, o: OpcoesCapa) {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7.5);
   doc.setTextColor(...CINZA_TEXTO);
-  doc.text(`${SISTEMA}  |  Sistema de auditoria`, rx, H - 9.5);
+  doc.text("Minha Auditoria  |  Sistema de auditoria", rx, H - 9.5);
   doc.text("Documento de uso interno", W - mx, H - 9.5, { align: "right" });
 }

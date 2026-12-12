@@ -36,49 +36,49 @@ export function Shell({ perfil, children }: { perfil: Profile; children: React.R
   const ativo = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   const nav = (
-    <nav className="flex flex-1 flex-col gap-1 px-3">
-      <Link href="/auditorias/nova" className="btn-primary mb-4 w-full py-2.5">
-        <Plus className="h-4 w-4" /> Nova auditoria
-      </Link>
-      <div className="mb-1 px-3 text-[10px] font-bold tracking-[0.2em] text-zinc-500 uppercase">Menu</div>
-      {itens.map(({ href, label, icon: Icon }) => (
-        <Link
-          key={href}
-          href={href}
-          className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-            ativo(href) ? "bg-white/10 text-white" : "text-zinc-400 hover:bg-white/5 hover:text-white"
-          }`}
-        >
-          <span className={`h-5 w-1 rounded-full ${ativo(href) ? "bg-brand" : "bg-transparent"}`} />
-          <Icon className={`h-[18px] w-[18px] ${ativo(href) ? "text-brand" : ""}`} />
-          {label}
+    <nav className="flex flex-1 flex-col">
+      <div className="px-5 pb-6">
+        <Link href="/auditorias/nova" className="btn-primary w-full">
+          <Plus className="h-4 w-4" /> Nova auditoria
         </Link>
-      ))}
+      </div>
+      <div className="border-t border-white/10">
+        {itens.map(({ href, label, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={ativo(href) ? "page" : undefined}
+            className={`flex items-center gap-3 border-b border-l-2 border-b-white/10 py-3 pr-5 pl-[18px] text-sm transition-colors ${
+              ativo(href)
+                ? "border-l-brand bg-white/[0.06] font-medium text-white"
+                : "border-l-transparent text-zinc-400 hover:bg-white/[0.03] hover:text-white"
+            }`}
+          >
+            <Icon className="h-[17px] w-[17px]" strokeWidth={1.75} />
+            {label}
+          </Link>
+        ))}
+      </div>
     </nav>
   );
 
   const rodape = (
-    <div className="border-t border-white/10 p-4">
-      <div className="mb-3 flex items-center gap-3">
-        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand font-bold text-ink">
-          {(perfil.nome || perfil.usuario).charAt(0).toUpperCase()}
-        </div>
-        <div className="min-w-0">
-          <div className="truncate text-sm font-semibold text-white">{perfil.nome}</div>
-          <div className="truncate text-xs text-zinc-500">
-            {perfil.usuario} · {perfil.papel === "admin" ? "Administrador" : "Auditor"}
-          </div>
+    <div className="border-t border-white/10 px-5 py-4">
+      <div className="min-w-0">
+        <div className="truncate text-sm font-medium text-white">{perfil.nome}</div>
+        <div className="mt-0.5 truncate text-xs text-zinc-500">
+          {perfil.usuario} · {perfil.papel === "admin" ? "Administrador" : "Auditor"}
         </div>
       </div>
-      <div className="flex gap-2">
+      <div className="mt-3 flex gap-2">
         <Link
           href="/auth/nova-senha"
-          className="btn flex-1 border border-white/15 text-zinc-300 hover:bg-white/10 hover:text-white"
+          className="btn h-8 flex-1 border border-white/15 px-2 text-xs text-zinc-300 hover:border-white/40 hover:text-white"
           title="Alterar minha senha"
         >
-          <KeyRound className="h-4 w-4" /> Senha
+          <KeyRound className="h-3.5 w-3.5" /> Senha
         </Link>
-        <BotaoSair className="btn flex-1 border border-white/15 text-zinc-300 hover:bg-white/10 hover:text-white" />
+        <BotaoSair className="btn h-8 flex-1 border border-white/15 px-2 text-xs text-zinc-300 hover:border-white/40 hover:text-white" />
       </div>
     </div>
   );
@@ -88,7 +88,7 @@ export function Shell({ perfil, children }: { perfil: Profile; children: React.R
       <div className="min-h-dvh lg:pl-64">
         {/* Desktop */}
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-ink lg:flex">
-          <div className="px-6 py-6">
+          <div className="px-5 pt-6 pb-7">
             <Logo />
           </div>
           {nav}
@@ -119,7 +119,7 @@ export function Shell({ perfil, children }: { perfil: Profile; children: React.R
           </div>
         )}
 
-        <main className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-10 lg:py-9">{children}</main>
+        <main className="mx-auto w-full max-w-[1360px] px-4 py-6 sm:px-6 lg:px-10 lg:py-10">{children}</main>
       </div>
     </UsuarioProvider>
   );

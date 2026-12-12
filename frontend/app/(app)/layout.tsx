@@ -59,13 +59,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   if (estado.tipo === "pendente") {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-ink p-6">
-        <div className="w-full max-w-md text-center">
-          <div className="mb-8 flex justify-center">
+        <div className="w-full max-w-md">
+          <div className="mb-8">
             <Logo />
           </div>
-          <div className="rounded-2xl bg-white p-8">
-            <div className="mx-auto mb-4 h-1.5 w-12 bg-brand" />
-            <h1 className="font-display text-2xl font-bold uppercase">Acesso aguardando aprovação</h1>
+          <div className="border-t-4 border-brand bg-white p-8 text-left">
+            <h1 className="text-xl font-semibold">Acesso aguardando aprovação</h1>
             <p className="mt-3 text-sm text-zinc-600">
               Seu cadastro{estado.usuario ? ` (usuário ${estado.usuario})` : ""} foi recebido. Um administrador precisa liberar seu acesso em{" "}
               <strong>Usuários</strong>. Depois disso, entre novamente.

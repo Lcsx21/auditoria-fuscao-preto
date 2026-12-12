@@ -49,7 +49,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={t.id}
             role={t.tipo === "erro" ? "alert" : "status"}
-            className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border px-4 py-3 text-sm shadow-lg ${
+            className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-[3px] border px-4 py-3 text-sm shadow-[0_4px_16px_rgba(0,0,0,0.12)] ${
               t.tipo === "sucesso"
                 ? "border-ink bg-ink text-white"
                 : t.tipo === "erro"

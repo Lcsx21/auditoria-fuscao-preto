@@ -10,9 +10,9 @@ import type { Historico } from "@/lib/types";
 
 const POR_PAGINA = 50;
 const ACAO: Record<string, { txt: string; cls: string }> = {
-  INSERT: { txt: "Criação", cls: "bg-emerald-100 text-emerald-800" },
-  UPDATE: { txt: "Alteração", cls: "bg-brand-soft text-ink" },
-  DELETE: { txt: "Exclusão", cls: "bg-red-100 text-red-800" },
+  INSERT: { txt: "Criação", cls: "text-zinc-700" },
+  UPDATE: { txt: "Alteração", cls: "text-zinc-700" },
+  DELETE: { txt: "Exclusão", cls: "text-red-700" },
 };
 const TABELA: Record<string, string> = { lojas: "Loja", auditorias: "Auditoria", minuciosos: "Minucioso" };
 const CAMPOS: Record<string, string> = {
@@ -103,18 +103,18 @@ export default function HistoricoPage() {
         ) : itens.length === 0 ? (
           <Vazio titulo="Nenhum registro" />
         ) : (
-          <ul className="divide-y divide-zinc-100">
+          <ul className="divide-y divide-linha">
             {itens.map((h) => {
               const dif = diferencas(h);
               return (
                 <li key={h.id} className="flex flex-col gap-1 px-5 py-3.5 sm:flex-row sm:gap-4">
-                  <div className="w-40 shrink-0 text-xs text-zinc-500 tabular-nums">{dataHora(h.created_at)}</div>
+                  <div className="num w-40 shrink-0 text-sm text-zinc-500">{dataHora(h.created_at)}</div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${ACAO[h.acao].cls}`}>
+                      <span className={`text-xs font-semibold ${ACAO[h.acao].cls}`}>
                         {ACAO[h.acao].txt}
                       </span>
-                      <span className="text-[11px] font-semibold text-zinc-400 uppercase">{TABELA[h.tabela] ?? h.tabela}</span>
+                      <span className="text-xs text-zinc-500">{TABELA[h.tabela] ?? h.tabela}</span>
                       {h.auditoria_id && h.acao !== "DELETE" ? (
                         <Link href={`/auditorias/ver?id=${h.auditoria_id}`} className="text-sm hover:underline">
                           {h.descricao}

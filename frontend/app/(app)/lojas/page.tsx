@@ -92,7 +92,7 @@ export default function LojasPage() {
               <tbody>
                 {filtradas.map((l) => (
                   <tr key={l.id}>
-                    <td className="font-mono font-semibold">{l.codigo}</td>
+                    <td className="num font-semibold">{l.codigo}</td>
                     <td>
                       <Link href={`/lojas/ver?id=${l.id}`} className="font-semibold underline-offset-4 hover:underline">
                         {l.nome}
@@ -100,7 +100,7 @@ export default function LojasPage() {
                     </td>
                     <td className="hidden text-zinc-600 md:table-cell">{l.endereco || "—"}</td>
                     <td className="hidden text-zinc-600 sm:table-cell">{l.responsavel || "—"}</td>
-                    <td className="text-right tabular-nums">{l.auditorias?.[0]?.count ?? 0}</td>
+                    <td className="num text-right">{l.auditorias?.[0]?.count ?? 0}</td>
                     <td>
                       <div className="flex justify-end gap-1">
                         <button className="btn-icon" title="Editar" aria-label={`Editar loja ${l.nome}`} onClick={() => setEditando(l)}>

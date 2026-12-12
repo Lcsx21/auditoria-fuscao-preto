@@ -43,7 +43,7 @@ export default function NovaSenhaPage() {
         <Link href="/" className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-ink">
           <ArrowLeft className="h-4 w-4" /> Voltar
         </Link>
-        <h1 className="font-display text-2xl font-bold uppercase">Alterar minha senha</h1>
+        <h1 className="page-title">Alterar minha senha</h1>
         <label className="block">
           <span className="label">Nova senha</span>
           <input className="input" type="password" minLength={6} required value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="new-password" />
