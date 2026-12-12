@@ -1,4 +1,4 @@
-# Auditoria Fuscão Preto
+# Minha Auditoria
 
 Sistema web para auditoria de lojas e registro de minuciosos (produtos faltantes), com geração de Excel e PDF.
 

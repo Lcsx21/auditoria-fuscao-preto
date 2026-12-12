@@ -1,5 +1,5 @@
-export const EMPRESA = "FUSCÃO PRETO";
-export const SISTEMA = "AUDITORIA FUSCÃO PRETO";
+/** Nome do sistema, usado nos cabeçalhos do Excel e dos PDFs. */
+export const SISTEMA = "MINHA AUDITORIA";
 
 /**
  * Quadros em branco do PDF individual, copiados do modelo em papel.

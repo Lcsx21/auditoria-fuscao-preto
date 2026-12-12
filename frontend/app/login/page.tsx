@@ -102,7 +102,7 @@ export default function LoginPage() {
             Abra a auditoria, registre as faltas produto a produto e emita o Excel e os PDFs ao final.
           </p>
         </div>
-        <div className="relative text-xs tracking-widest text-zinc-500 uppercase">Fuscão Preto · Controle de faltas</div>
+        <div className="relative text-xs tracking-widest text-zinc-500 uppercase">Minha Auditoria · Controle de faltas</div>
       </section>
 
       <section className="flex items-center justify-center p-6">

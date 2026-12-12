@@ -12,8 +12,8 @@ const barlow = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Auditoria Fuscão Preto", template: "%s · Auditoria Fuscão Preto" },
-  description: "Sistema de auditoria de lojas e registro de minuciosos — Fuscão Preto.",
+  title: { default: "Minha Auditoria", template: "%s · Minha Auditoria" },
+  description: "Minha Auditoria — sistema de auditoria de lojas e registro de minuciosos.",
   robots: { index: false, follow: false },
 };
 
