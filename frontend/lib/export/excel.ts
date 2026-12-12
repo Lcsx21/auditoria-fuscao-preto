@@ -1,25 +1,57 @@
-import type { Borders, Cell, Fill, Worksheet } from "exceljs";
+import type { Borders, Cell, Fill, Font, Worksheet } from "exceljs";
 import { SISTEMA } from "@/lib/config";
 import { calcTotal, dataHora, toNumber } from "@/lib/format";
 import { agruparPorSetor, baixarBlob, nomeArquivo, type DadosRelatorio } from "./dados";
 
+// Paleta da marca
 const PRETO = "FF0B0B0C";
+const GRAFITE = "FF232326";
 const AMARELO = "FFF5C400";
 const AMARELO_CLARO = "FFFFF4C2";
-const CINZA = "FFF2F2F2";
+const ZEBRA = "FFF8F8F6";
+const CINZA_KPI = "FFF2F2F0";
+const CINZA_TEXTO = "FF6E6E70";
+const LINHA = "FFE2E2DF";
+const BRANCO = "FFFFFFFF";
+
 const FMT_MOEDA = '"R$" #,##0.00';
 const FMT_QTD = "#,##0.###";
+const FONTE = "Calibri";
 
 const fill = (argb: string): Fill => ({ type: "pattern", pattern: "solid", fgColor: { argb } });
-const bordaFina: Partial<Borders> = {
-  top: { style: "thin", color: { argb: "FFBFBFBF" } },
-  left: { style: "thin", color: { argb: "FFBFBFBF" } },
-  bottom: { style: "thin", color: { argb: "FFBFBFBF" } },
-  right: { style: "thin", color: { argb: "FFBFBFBF" } },
+const fonte = (f: Partial<Font> = {}): Partial<Font> => ({ name: FONTE, size: 10, color: { argb: PRETO }, ...f });
+const bordaBaixo = (argb = LINHA, style: "thin" | "medium" = "thin"): Partial<Borders> => ({ bottom: { style, color: { argb } } });
+const bordaGrade: Partial<Borders> = {
+  top: { style: "thin", color: { argb: LINHA } },
+  left: { style: "thin", color: { argb: LINHA } },
+  bottom: { style: "thin", color: { argb: LINHA } },
+  right: { style: "thin", color: { argb: LINHA } },
 };
 
-function estilizarLinha(ws: Worksheet, linha: number, ate: number, fn: (c: Cell) => void) {
-  for (let col = 1; col <= ate; col++) fn(ws.getCell(linha, col));
+function faixa(ws: Worksheet, linha: number, de: number, ate: number, fn: (c: Cell) => void) {
+  for (let col = de; col <= ate; col++) fn(ws.getCell(linha, col));
+}
+
+/** Escreve um valor em células mescladas e aplica o estilo em todas elas. */
+function bloco(
+  ws: Worksheet,
+  linha: number,
+  de: number,
+  ate: number,
+  valor: Cell["value"],
+  estilo: { font?: Partial<Font>; fill?: string; align?: Partial<Cell["alignment"]>; numFmt?: string; border?: Partial<Borders> } = {},
+) {
+  if (ate > de) ws.mergeCells(linha, de, linha, ate);
+  const c = ws.getCell(linha, de);
+  c.value = valor;
+  if (estilo.numFmt) c.numFmt = estilo.numFmt;
+  faixa(ws, linha, de, ate, (x) => {
+    x.font = fonte(estilo.font);
+    if (estilo.fill) x.fill = fill(estilo.fill);
+    if (estilo.border) x.border = estilo.border;
+    x.alignment = { vertical: "middle", ...estilo.align };
+  });
+  return c;
 }
 
 export async function exportarExcel(d: DadosRelatorio) {
@@ -28,78 +60,126 @@ export async function exportarExcel(d: DadosRelatorio) {
   wb.creator = SISTEMA;
   wb.created = new Date();
 
+  const grupos = agruparPorSetor(d.minuciosos);
+  const status = d.auditoria.status === "finalizada" ? "Finalizada" : "Em andamento";
+  const emitido = dataHora(new Date().toISOString());
+  const somaGeral = round2(grupos.reduce((s, g) => s + g.total, 0));
+  const qtdGeral = grupos.reduce((s, g) => s + g.quantidade, 0);
+
+  // A capa é criada primeiro para ser a primeira aba; é preenchida no fim,
+  // quando já se sabe em que linhas ficaram os totais da aba de minuciosos.
+  const capa = wb.addWorksheet("Capa", {
+    properties: { tabColor: { argb: AMARELO } },
+    views: [{ showGridLines: false }],
+    pageSetup: {
+      orientation: "portrait",
+      paperSize: 9,
+      fitToPage: true,
+      fitToWidth: 1,
+      fitToHeight: 1,
+      horizontalCentered: true,
+      margins: { left: 0.4, right: 0.4, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 },
+    },
+  });
+
   // ------------------------------------------------------------------ Minuciosos
   const ws = wb.addWorksheet("Minuciosos", {
+    properties: { tabColor: { argb: PRETO } },
     pageSetup: {
       orientation: "landscape",
       paperSize: 9,
       fitToPage: true,
       fitToWidth: 1,
       fitToHeight: 0,
+      horizontalCentered: true,
       margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 },
     },
-    headerFooter: { oddFooter: "&LAuditoria nº " + d.auditoria.numero + "&RPágina &P de &N" },
+    headerFooter: {
+      oddFooter: `&L&8${SISTEMA} · Auditoria nº ${d.auditoria.numero} · Loja ${d.loja.codigo}&R&8Página &P de &N`,
+    },
   });
   const COLS = 8;
   ws.columns = [
-    { key: "setor", width: 20 },
-    { key: "chefe", width: 22 },
+    { key: "setor", width: 18 },
+    { key: "chefe", width: 20 },
     { key: "codigo", width: 14 },
-    { key: "descricao", width: 44 },
+    { key: "descricao", width: 46 },
     { key: "fabricante", width: 20 },
     { key: "custo", width: 15 },
     { key: "qtd", width: 13 },
-    { key: "total", width: 16 },
+    { key: "total", width: 17 },
   ];
 
-  ws.mergeCells(1, 1, 1, COLS);
-  const titulo = ws.getCell(1, 1);
-  titulo.value = `${SISTEMA} — RELATÓRIO DE MINUCIOSOS`;
-  titulo.font = { bold: true, size: 14, color: { argb: AMARELO } };
-  titulo.fill = fill(PRETO);
-  titulo.alignment = { vertical: "middle", horizontal: "center" };
-  ws.getRow(1).height = 26;
+  // Cabeçalho
+  bloco(ws, 1, 1, COLS, SISTEMA, { font: { bold: true, size: 9, color: { argb: AMARELO } }, fill: PRETO, align: { indent: 1 } });
+  ws.getRow(1).height = 18;
+  bloco(ws, 2, 1, COLS, "RELATÓRIO DE MINUCIOSOS", {
+    font: { bold: true, size: 18, color: { argb: BRANCO } },
+    fill: PRETO,
+    align: { indent: 1 },
+  });
+  ws.getRow(2).height = 30;
+  bloco(ws, 3, 1, COLS, `Auditoria nº ${d.auditoria.numero}  ·  Loja ${d.loja.codigo} - ${d.loja.nome}  ·  ${status}`, {
+    font: { size: 10, color: { argb: "FFBDBDBD" } },
+    fill: PRETO,
+    align: { indent: 1 },
+  });
+  ws.getRow(3).height = 20;
+  faixa(ws, 4, 1, COLS, (c) => (c.fill = fill(AMARELO)));
+  ws.getRow(4).height = 4;
+  ws.getRow(5).height = 8;
 
-  const info: [string, string][] = [
-    ["Auditoria", `nº ${d.auditoria.numero} — ${d.auditoria.status === "finalizada" ? "Finalizada" : "Em andamento"}`],
-    ["Loja", `${d.loja.codigo} — ${d.loja.nome}`],
-    ["Endereço", d.loja.endereco || "—"],
-    ["Responsável da loja", d.loja.responsavel || "—"],
+  // Dados em duas colunas: rótulo | valor (B:D)   rótulo | valor (F:H)
+  const pares: [string, string][] = [
+    ["Loja", `${d.loja.codigo} - ${d.loja.nome}`],
     ["Auditor", d.auditoria.auditor_nome],
-    ["Início / Fim", `${dataHora(d.auditoria.data_inicio)}  /  ${dataHora(d.auditoria.data_fim)}`],
-    ["Gerado em", dataHora(new Date().toISOString())],
+    ["Endereço", d.loja.endereco || "-"],
+    ["Início", dataHora(d.auditoria.data_inicio)],
+    ["Responsável", d.loja.responsavel || "-"],
+    ["Fim", dataHora(d.auditoria.data_fim)],
   ];
-  info.forEach(([k, v], i) => {
-    const r = 2 + i;
-    ws.mergeCells(r, 2, r, COLS);
-    ws.getCell(r, 1).value = k;
-    ws.getCell(r, 1).font = { bold: true };
-    ws.getCell(r, 1).fill = fill(CINZA);
-    ws.getCell(r, 2).value = v;
-  });
+  for (let i = 0; i < pares.length; i += 2) {
+    const r = 6 + i / 2;
+    const [k1, v1] = pares[i];
+    const [k2, v2] = pares[i + 1];
+    const rotulo = { font: { bold: true, size: 9, color: { argb: CINZA_TEXTO } }, border: bordaBaixo() };
+    const valor = { font: { size: 10 }, border: bordaBaixo(), align: { wrapText: true } };
+    bloco(ws, r, 1, 1, k1.toUpperCase(), rotulo);
+    bloco(ws, r, 2, 4, v1, valor);
+    bloco(ws, r, 5, 5, k2.toUpperCase(), rotulo);
+    bloco(ws, r, 6, 8, v2, valor);
+    ws.getRow(r).height = 19;
+  }
 
-  const linhaCab = 2 + info.length + 1;
+  const linhaCab = 6 + pares.length / 2 + 1;
+  ws.getRow(linhaCab - 1).height = 10;
   const cab = ["Setor", "Chefe do setor", "Código", "Descrição", "Fabricante", "Custo unitário", "Qtd. faltante", "Total"];
-  ws.getRow(linhaCab).values = cab;
-  ws.getRow(linhaCab).height = 20;
-  estilizarLinha(ws, linhaCab, COLS, (c) => {
-    c.font = { bold: true, color: { argb: AMARELO } };
+  cab.forEach((t, i) => (ws.getCell(linhaCab, i + 1).value = t.toUpperCase()));
+  ws.getRow(linhaCab).height = 24;
+  faixa(ws, linhaCab, 1, COLS, (c) => {
+    c.font = fonte({ bold: true, size: 9, color: { argb: AMARELO } });
     c.fill = fill(PRETO);
-    c.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
-    c.border = bordaFina;
+    c.alignment = { vertical: "middle", horizontal: "left", indent: 1, wrapText: true };
+    c.border = { bottom: { style: "medium", color: { argb: AMARELO } } };
   });
-  ws.views = [{ state: "frozen", ySplit: linhaCab }];
+  for (let col = 6; col <= 8; col++) ws.getCell(linhaCab, col).alignment = { vertical: "middle", horizontal: "right", wrapText: true };
+  ws.views = [{ state: "frozen", ySplit: linhaCab, showGridLines: false }];
 
-  const grupos = agruparPorSetor(d.minuciosos);
   let r = linhaCab + 1;
   const primeiraLinhaDados = r;
-  const linhasSubtotal: number[] = [];
-  let somaGeral = 0;
-  let qtdGeral = 0;
 
   for (const g of grupos) {
+    // Faixa do setor
+    bloco(ws, r, 1, COLS, `${g.setor.toUpperCase()}${g.chefes.length ? `   ·   Chefe: ${g.chefes.join(", ")}` : ""}   ·   ${g.itens.length} ${g.itens.length === 1 ? "item" : "itens"}`, {
+      font: { bold: true, size: 10, color: { argb: AMARELO } },
+      fill: GRAFITE,
+      align: { indent: 1 },
+    });
+    ws.getRow(r).height = 20;
+    r++;
+
     const ini = r;
-    for (const m of g.itens) {
+    g.itens.forEach((m, i) => {
       const custo = toNumber(m.custo_unitario);
       const qtd = toNumber(m.quantidade_faltante);
       const row = ws.getRow(r);
@@ -111,99 +191,260 @@ export async function exportarExcel(d: DadosRelatorio) {
       row.getCell(6).value = custo;
       row.getCell(7).value = qtd;
       row.getCell(8).value = { formula: `F${r}*G${r}`, result: calcTotal(custo, qtd) };
-      estilizarLinha(ws, r, COLS, (c) => (c.border = bordaFina));
-      row.getCell(3).alignment = { horizontal: "left" };
-      row.getCell(4).alignment = { wrapText: true, vertical: "top" };
+      faixa(ws, r, 1, COLS, (c) => {
+        c.font = fonte();
+        c.border = bordaBaixo();
+        c.alignment = { vertical: "middle", indent: 1 };
+        if (i % 2 === 1) c.fill = fill(ZEBRA);
+      });
+      row.getCell(4).alignment = { vertical: "middle", indent: 1, wrapText: true };
+      row.getCell(1).font = fonte({ color: { argb: CINZA_TEXTO } });
+      row.getCell(3).font = fonte({ bold: true });
+      for (const col of [6, 7, 8]) row.getCell(col).alignment = { vertical: "middle", horizontal: "right" };
       row.getCell(6).numFmt = FMT_MOEDA;
       row.getCell(7).numFmt = FMT_QTD;
       row.getCell(8).numFmt = FMT_MOEDA;
+      row.getCell(8).font = fonte({ bold: true });
+      row.height = m.descricao.length > 48 ? 30 : 18;
       r++;
-    }
-    const fim = r - 1;
-    const sub = ws.getRow(r);
-    sub.getCell(1).value = `Subtotal — ${g.setor}`;
-    ws.mergeCells(r, 1, r, 6);
-    sub.getCell(7).value = { formula: `SUBTOTAL(9,G${ini}:G${fim})`, result: g.quantidade };
-    sub.getCell(8).value = { formula: `SUBTOTAL(9,H${ini}:H${fim})`, result: round2(g.total) };
-    estilizarLinha(ws, r, COLS, (c) => {
-      c.font = { bold: true };
-      c.fill = fill(AMARELO_CLARO);
-      c.border = bordaFina;
     });
-    sub.getCell(1).alignment = { horizontal: "right" };
-    sub.getCell(7).numFmt = FMT_QTD;
-    sub.getCell(8).numFmt = FMT_MOEDA;
-    linhasSubtotal.push(r);
-    somaGeral += g.total;
-    qtdGeral += g.quantidade;
+    const fim = r - 1;
+
+    // Subtotal do setor
+    bloco(ws, r, 1, 6, `Subtotal ${g.setor}`, {
+      font: { bold: true },
+      fill: AMARELO_CLARO,
+      align: { horizontal: "right", indent: 1 },
+      border: { top: { style: "thin", color: { argb: AMARELO } } },
+    });
+    bloco(ws, r, 7, 7, { formula: `SUBTOTAL(9,G${ini}:G${fim})`, result: g.quantidade }, {
+      font: { bold: true },
+      fill: AMARELO_CLARO,
+      numFmt: FMT_QTD,
+      align: { horizontal: "right" },
+      border: { top: { style: "thin", color: { argb: AMARELO } } },
+    });
+    bloco(ws, r, 8, 8, { formula: `SUBTOTAL(9,H${ini}:H${fim})`, result: round2(g.total) }, {
+      font: { bold: true },
+      fill: AMARELO_CLARO,
+      numFmt: FMT_MOEDA,
+      align: { horizontal: "right" },
+      border: { top: { style: "thin", color: { argb: AMARELO } } },
+    });
+    ws.getRow(r).height = 20;
+    r++;
+    ws.getRow(r).height = 6; // respiro entre setores
     r++;
   }
 
   const ultimaLinhaDados = Math.max(r - 1, primeiraLinhaDados);
-  const tot = ws.getRow(r);
-  tot.getCell(1).value = "TOTAL GERAL";
-  ws.mergeCells(r, 1, r, 6);
-  tot.getCell(7).value = { formula: `SUBTOTAL(9,G${primeiraLinhaDados}:G${ultimaLinhaDados})`, result: qtdGeral };
-  tot.getCell(8).value = { formula: `SUBTOTAL(9,H${primeiraLinhaDados}:H${ultimaLinhaDados})`, result: round2(somaGeral) };
-  tot.height = 22;
-  estilizarLinha(ws, r, COLS, (c) => {
-    c.font = { bold: true, size: 12, color: { argb: PRETO } };
-    c.fill = fill(AMARELO);
-    c.border = bordaFina;
-    c.alignment = { vertical: "middle" };
+  const linhaTotal = r;
+  bloco(ws, r, 1, 6, "TOTAL GERAL", {
+    font: { bold: true, size: 12, color: { argb: AMARELO } },
+    fill: PRETO,
+    align: { horizontal: "right", indent: 1 },
   });
-  tot.getCell(1).alignment = { horizontal: "right", vertical: "middle" };
-  tot.getCell(7).numFmt = FMT_QTD;
-  tot.getCell(8).numFmt = FMT_MOEDA;
+  bloco(ws, r, 7, 7, { formula: `SUBTOTAL(9,G${primeiraLinhaDados}:G${ultimaLinhaDados})`, result: qtdGeral }, {
+    font: { bold: true, size: 12, color: { argb: BRANCO } },
+    fill: PRETO,
+    numFmt: FMT_QTD,
+    align: { horizontal: "right" },
+  });
+  bloco(ws, r, 8, 8, { formula: `SUBTOTAL(9,H${primeiraLinhaDados}:H${ultimaLinhaDados})`, result: somaGeral }, {
+    font: { bold: true, size: 12, color: { argb: PRETO } },
+    fill: AMARELO,
+    numFmt: FMT_MOEDA,
+    align: { horizontal: "right" },
+  });
+  ws.getRow(r).height = 26;
+  r += 2;
+  bloco(ws, r, 1, COLS, `Emitido em ${emitido} pelo sistema Minha Auditoria.`, {
+    font: { italic: true, size: 8, color: { argb: CINZA_TEXTO } },
+  });
   ws.pageSetup.printTitlesRow = `${linhaCab}:${linhaCab}`;
 
-  // ------------------------------------------------------------- Resumo por setor
-  const rs = wb.addWorksheet("Resumo por setor", {
-    pageSetup: { orientation: "portrait", paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
+  // ------------------------------------------------------------------------ Capa
+  // Colunas: A e H são margens; B..G recebem o conteúdo.
+  capa.columns = [{ width: 3 }, { width: 22 }, { width: 18 }, { width: 14 }, { width: 14 }, { width: 16 }, { width: 18 }, { width: 3 }];
+  const C1 = 2;
+  const C6 = 7;
+  const preto = (linha: number, h: number) => {
+    faixa(capa, linha, 1, 8, (c) => (c.fill = fill(PRETO)));
+    capa.getRow(linha).height = h;
+  };
+
+  preto(1, 14);
+  preto(2, 18);
+  bloco(capa, 2, C1, C6, SISTEMA, { font: { bold: true, size: 10, color: { argb: AMARELO } }, fill: PRETO });
+  preto(3, 12);
+  preto(4, 34);
+  bloco(capa, 4, C1, C6, "RELATÓRIO DE", { font: { bold: true, size: 26, color: { argb: BRANCO } }, fill: PRETO });
+  preto(5, 34);
+  bloco(capa, 5, C1, C6, "MINUCIOSOS", { font: { bold: true, size: 26, color: { argb: AMARELO } }, fill: PRETO });
+  preto(6, 20);
+  bloco(capa, 6, C1, C6, "Falta de produtos, agrupada por setor", {
+    font: { size: 11, color: { argb: "FFBDBDBD" } },
+    fill: PRETO,
   });
-  rs.columns = [{ width: 24 }, { width: 30 }, { width: 10 }, { width: 14 }, { width: 18 }];
-  rs.mergeCells(1, 1, 1, 5);
-  const t2 = rs.getCell(1, 1);
-  t2.value = `RESUMO POR SETOR — Auditoria nº ${d.auditoria.numero} — Loja ${d.loja.codigo}`;
-  t2.font = { bold: true, size: 13, color: { argb: AMARELO } };
-  t2.fill = fill(PRETO);
-  t2.alignment = { horizontal: "center", vertical: "middle" };
-  rs.getRow(1).height = 24;
-  rs.getRow(3).values = ["Setor", "Chefe(s) do setor", "Itens", "Qtd. faltante", "Total"];
-  estilizarLinha(rs, 3, 5, (c) => {
-    c.font = { bold: true, color: { argb: AMARELO } };
-    c.fill = fill(PRETO);
-    c.border = bordaFina;
-    c.alignment = { horizontal: "center" };
+  preto(7, 16);
+  preto(8, 14);
+  bloco(capa, 8, C1, C1, "LOJA", { font: { bold: true, size: 8, color: { argb: "FF9A9A9A" } }, fill: PRETO });
+  bloco(capa, 8, 6, C6, "AUDITORIA Nº", {
+    font: { bold: true, size: 8, color: { argb: "FF9A9A9A" } },
+    fill: PRETO,
+    align: { horizontal: "right" },
   });
+  preto(9, 30);
+  bloco(capa, 9, C1, 5, `${d.loja.codigo} - ${d.loja.nome}`, {
+    font: { bold: true, size: 17, color: { argb: BRANCO } },
+    fill: PRETO,
+  });
+  bloco(capa, 9, 6, C6, d.auditoria.numero, {
+    font: { bold: true, size: 26, color: { argb: AMARELO } },
+    fill: PRETO,
+    align: { horizontal: "right" },
+  });
+  preto(10, 14);
+  faixa(capa, 11, 1, 8, (c) => (c.fill = fill(AMARELO)));
+  capa.getRow(11).height = 5;
+  capa.getRow(12).height = 16;
+
+  // Indicadores (ligados às fórmulas da aba Minuciosos)
+  const kpis: { rotulo: string; valor: Cell["value"]; fmt?: string; cols: [number, number]; destaque?: boolean }[] = [
+    {
+      rotulo: "ITENS REGISTRADOS",
+      valor: d.minuciosos.length, // vira fórmula depois que o resumo é montado
+      cols: [2, 2],
+    },
+    { rotulo: "SETORES", valor: grupos.length, cols: [3, 3] },
+    {
+      rotulo: "QUANTIDADE FALTANTE",
+      valor: { formula: `Minuciosos!G${linhaTotal}`, result: qtdGeral },
+      fmt: FMT_QTD,
+      cols: [4, 5],
+    },
+    {
+      rotulo: "VALOR TOTAL DAS FALTAS",
+      valor: { formula: `Minuciosos!H${linhaTotal}`, result: somaGeral },
+      fmt: FMT_MOEDA,
+      cols: [6, 7],
+      destaque: true,
+    },
+  ];
+  for (const k of kpis) {
+    const cor = k.destaque ? AMARELO : CINZA_KPI;
+    bloco(capa, 13, k.cols[0], k.cols[1], k.rotulo, {
+      font: { bold: true, size: 8, color: { argb: k.destaque ? PRETO : CINZA_TEXTO } },
+      fill: cor,
+      align: { indent: 1, vertical: "bottom" },
+    });
+    bloco(capa, 14, k.cols[0], k.cols[1], k.valor, {
+      font: { bold: true, size: 18 },
+      fill: cor,
+      numFmt: k.fmt,
+      align: { indent: 1, horizontal: "left" },
+    });
+  }
+  capa.getRow(13).height = 20;
+  capa.getRow(14).height = 32;
+  capa.getRow(15).height = 16;
+
+  // Dados da auditoria
+  const titulo = (linha: number, texto: string) => {
+    bloco(capa, linha, C1, C6, texto, {
+      font: { bold: true, size: 10 },
+      border: { bottom: { style: "medium", color: { argb: AMARELO } } },
+    });
+    capa.getRow(linha).height = 20;
+  };
+  titulo(16, "DADOS DA AUDITORIA");
+  const dados: [string, string][] = [
+    ["Endereço", d.loja.endereco || "-"],
+    ["Responsável da loja", d.loja.responsavel || "-"],
+    ["Auditor", d.auditoria.auditor_nome],
+    ["Situação", status],
+    ["Início / Fim", `${dataHora(d.auditoria.data_inicio)}  /  ${dataHora(d.auditoria.data_fim)}`],
+    ["Emitido em", emitido],
+  ];
+  dados.forEach(([k, v], i) => {
+    const linha = 17 + i;
+    bloco(capa, linha, C1, C1, k, { font: { size: 9, color: { argb: CINZA_TEXTO } }, border: bordaBaixo() });
+    bloco(capa, linha, 3, C6, v, { font: { bold: true, size: 10 }, border: bordaBaixo(), align: { wrapText: true } });
+    capa.getRow(linha).height = k === "Endereço" && v.length > 60 ? 30 : 19;
+  });
+  capa.getRow(23).height = 14;
+
+  // Resumo por setor (fórmulas sobre a aba Minuciosos)
+  titulo(24, "RESUMO POR SETOR");
+  const cabResumo: [number, number, string, "left" | "right"][] = [
+    [2, 2, "SETOR", "left"],
+    [3, 4, "CHEFE(S)", "left"],
+    [5, 5, "ITENS", "right"],
+    [6, 6, "QTD. FALTANTE", "right"],
+    [7, 7, "TOTAL", "right"],
+  ];
+  const linhaCabResumo = 25;
+  for (const [de, ate, t, h] of cabResumo) {
+    bloco(capa, linhaCabResumo, de, ate, t, {
+      font: { bold: true, size: 8, color: { argb: AMARELO } },
+      fill: PRETO,
+      align: { horizontal: h, indent: 1 },
+    });
+  }
+  capa.getRow(linhaCabResumo).height = 20;
+
   const faixaA = `Minuciosos!$A$${primeiraLinhaDados}:$A$${ultimaLinhaDados}`;
   const faixaG = `Minuciosos!$G$${primeiraLinhaDados}:$G$${ultimaLinhaDados}`;
   const faixaH = `Minuciosos!$H$${primeiraLinhaDados}:$H$${ultimaLinhaDados}`;
-  let rr = 4;
-  for (const g of grupos) {
-    const row = rs.getRow(rr);
-    row.getCell(1).value = g.setor;
-    row.getCell(2).value = g.chefes.join(", ");
-    row.getCell(3).value = { formula: `COUNTIF(${faixaA},A${rr})`, result: g.itens.length };
-    row.getCell(4).value = { formula: `SUMIF(${faixaA},A${rr},${faixaG})`, result: g.quantidade };
-    row.getCell(5).value = { formula: `SUMIF(${faixaA},A${rr},${faixaH})`, result: round2(g.total) };
-    estilizarLinha(rs, rr, 5, (c) => (c.border = bordaFina));
-    row.getCell(4).numFmt = FMT_QTD;
-    row.getCell(5).numFmt = FMT_MOEDA;
+  let rr = linhaCabResumo + 1;
+  const iniResumo = rr;
+  grupos.forEach((g, i) => {
+    const z = i % 2 === 1 ? ZEBRA : undefined;
+    const base = { border: bordaBaixo(), fill: z };
+    bloco(capa, rr, 2, 2, g.setor, { ...base, font: { bold: true }, align: { indent: 1 } });
+    bloco(capa, rr, 3, 4, g.chefes.join(", ") || "-", { ...base, align: { indent: 1, wrapText: true } });
+    bloco(capa, rr, 5, 5, { formula: `COUNTIF(${faixaA},B${rr})`, result: g.itens.length }, { ...base, align: { horizontal: "right" } });
+    bloco(capa, rr, 6, 6, { formula: `SUMIF(${faixaA},B${rr},${faixaG})`, result: g.quantidade }, {
+      ...base,
+      numFmt: FMT_QTD,
+      align: { horizontal: "right" },
+    });
+    bloco(capa, rr, 7, 7, { formula: `SUMIF(${faixaA},B${rr},${faixaH})`, result: round2(g.total) }, {
+      ...base,
+      font: { bold: true },
+      numFmt: FMT_MOEDA,
+      align: { horizontal: "right" },
+    });
+    capa.getRow(rr).height = 19;
     rr++;
-  }
-  const totRow = rs.getRow(rr);
-  totRow.getCell(1).value = "TOTAL GERAL";
-  totRow.getCell(3).value = { formula: `SUM(C4:C${Math.max(rr - 1, 4)})`, result: d.minuciosos.length };
-  totRow.getCell(4).value = { formula: `SUM(D4:D${Math.max(rr - 1, 4)})`, result: qtdGeral };
-  totRow.getCell(5).value = { formula: `SUM(E4:E${Math.max(rr - 1, 4)})`, result: round2(somaGeral) };
-  estilizarLinha(rs, rr, 5, (c) => {
-    c.font = { bold: true };
-    c.fill = fill(AMARELO);
-    c.border = bordaFina;
   });
-  totRow.getCell(4).numFmt = FMT_QTD;
-  totRow.getCell(5).numFmt = FMT_MOEDA;
+  const fimResumo = Math.max(rr - 1, iniResumo);
+  // Itens registrados = soma da coluna "Itens" do resumo
+  capa.getCell(14, 2).value = { formula: `SUM(E${iniResumo}:E${fimResumo})`, result: d.minuciosos.length };
+
+  bloco(capa, rr, 2, 4, "TOTAL GERAL", { font: { bold: true, color: { argb: AMARELO } }, fill: PRETO, align: { indent: 1 } });
+  bloco(capa, rr, 5, 5, { formula: `SUM(E${iniResumo}:E${fimResumo})`, result: d.minuciosos.length }, {
+    font: { bold: true, color: { argb: BRANCO } },
+    fill: PRETO,
+    align: { horizontal: "right" },
+  });
+  bloco(capa, rr, 6, 6, { formula: `SUM(F${iniResumo}:F${fimResumo})`, result: qtdGeral }, {
+    font: { bold: true, color: { argb: BRANCO } },
+    fill: PRETO,
+    numFmt: FMT_QTD,
+    align: { horizontal: "right" },
+  });
+  bloco(capa, rr, 7, 7, { formula: `SUM(G${iniResumo}:G${fimResumo})`, result: somaGeral }, {
+    font: { bold: true },
+    fill: AMARELO,
+    numFmt: FMT_MOEDA,
+    align: { horizontal: "right" },
+  });
+  capa.getRow(rr).height = 22;
+  rr += 2;
+  bloco(capa, rr, C1, C6, "Os valores desta capa são calculados a partir da aba Minuciosos.", {
+    font: { italic: true, size: 8, color: { argb: CINZA_TEXTO } },
+  });
 
   const buffer = await wb.xlsx.writeBuffer();
   baixarBlob(

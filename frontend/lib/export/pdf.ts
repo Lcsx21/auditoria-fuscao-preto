@@ -2,6 +2,7 @@ import type { jsPDF as JsPDF } from "jspdf";
 import { PDF_CONSOLIDADO_ASSINATURAS, PDF_INDIVIDUAL_QUADROS, SISTEMA } from "@/lib/config";
 import { dataHora, moeda, quantidade, toNumber } from "@/lib/format";
 import type { Minucioso } from "@/lib/types";
+import { desenharCapa } from "./capa-pdf";
 import { agruparPorSetor, baixarBlob, nomeArquivo, type DadosRelatorio } from "./dados";
 
 type RGB = [number, number, number];
@@ -145,9 +146,19 @@ function desenharPaginaIndividual(doc: JsPDF, d: DadosRelatorio, m: Minucioso, i
 export async function exportarPdfIndividual(d: DadosRelatorio, itens: Minucioso[]) {
   if (itens.length === 0) return;
   const doc = await novoDoc("portrait");
-  const ordenados = agruparPorSetor(itens).flatMap((g) => g.itens);
+  const grupos = agruparPorSetor(itens);
+  const ordenados = grupos.flatMap((g) => g.itens);
+  // Com mais de um item, o arquivo abre com capa; um item só continua sendo uma folha.
+  const comCapa = ordenados.length > 1;
+  if (comCapa) {
+    desenharCapa(doc, d, {
+      titulo: ["MINUCIOSOS", "INDIVIDUAIS"],
+      subtitulo: "Relatório minucioso de falta de produtos - uma folha por item",
+      grupos,
+    });
+  }
   ordenados.forEach((m, i) => {
-    if (i > 0) doc.addPage();
+    if (i > 0 || comCapa) doc.addPage();
     desenharPaginaIndividual(doc, d, m, i, ordenados.length);
   });
   const sufixo = itens.length === 1 ? `minucioso-${itens[0].codigo_produto}` : "minuciosos-individuais";
@@ -163,75 +174,36 @@ export async function exportarPdfConsolidado(d: DadosRelatorio) {
   const pageH = doc.internal.pageSize.getHeight();
   const mx = 12;
 
-  // Faixa de título
-  doc.setFillColor(...PRETO);
-  doc.rect(0, 0, pageW, 20, "F");
-  doc.setFillColor(...AMARELO_MARCA);
-  doc.rect(0, 20, pageW, 1.2, "F");
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(16);
-  doc.setTextColor(...AMARELO_MARCA);
-  doc.text(SISTEMA, mx, 12.5);
-  doc.setFontSize(10);
-  doc.setTextColor(255, 255, 255);
-  doc.text("RELATÓRIO CONSOLIDADO DE MINUCIOSOS", pageW - mx, 12.5, { align: "right" });
-
-  // Informações
   const grupos = agruparPorSetor(d.minuciosos);
   const qtdTotal = grupos.reduce((s, g) => s + g.quantidade, 0);
   const valorTotal = grupos.reduce((s, g) => s + g.total, 0);
-  const status = d.auditoria.status === "finalizada" ? "FINALIZADA" : "EM ANDAMENTO";
 
-  const info: [string, string][] = [
-    ["Auditoria", `nº ${d.auditoria.numero} — ${status}`],
-    ["Loja", `${d.loja.codigo} — ${d.loja.nome}`],
-    ["Endereço", d.loja.endereco || "—"],
-    ["Responsável da loja", d.loja.responsavel || "—"],
-    ["Auditor", d.auditoria.auditor_nome],
-    ["Início", dataHora(d.auditoria.data_inicio)],
-    ["Fim", dataHora(d.auditoria.data_fim)],
-    ["Emitido em", dataHora(new Date().toISOString())],
-  ];
-  let y = 28;
-  const colW = (pageW - mx * 2) / 2;
-  info.forEach(([k, v], i) => {
-    const col = i % 2;
-    const lin = Math.floor(i / 2);
-    const x = mx + col * colW;
-    const yy = y + lin * 5.5;
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(9);
-    doc.setTextColor(90, 90, 90);
-    doc.text(`${k}:`, x, yy);
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(...PRETO);
-    doc.text(doc.splitTextToSize(v, colW - 40)[0] ?? "", x + 36, yy);
+  // Capa
+  desenharCapa(doc, d, {
+    titulo: ["RELATÓRIO", "CONSOLIDADO"],
+    subtitulo: "Minuciosos de falta de produtos, agrupados por setor",
+    grupos,
   });
-  y += Math.ceil(info.length / 2) * 5.5 + 2;
+  doc.addPage();
 
-  // Indicadores
-  const cards: [string, string][] = [
-    ["Itens registrados", String(d.minuciosos.length)],
-    ["Setores", String(grupos.length)],
-    ["Quantidade faltante", quantidade(qtdTotal)],
-    ["Valor total das faltas", moeda(valorTotal)],
-  ];
-  const cw = (pageW - mx * 2 - 3 * 4) / 4;
-  cards.forEach(([k, v], i) => {
-    const x = mx + i * (cw + 4);
-    const destaque = i === 3;
-    doc.setFillColor(...(destaque ? AMARELO_MARCA : CINZA));
-    doc.rect(x, y, cw, 14, "F");
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    doc.setTextColor(70, 70, 70);
-    doc.text(k.toUpperCase(), x + 3, y + 5);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(13);
-    doc.setTextColor(...PRETO);
-    doc.text(v, x + 3, y + 11.5);
-  });
-  y += 19;
+  // Faixa de título das páginas internas
+  doc.setFillColor(...PRETO);
+  doc.rect(0, 0, pageW, 16, "F");
+  doc.setFillColor(...AMARELO_MARCA);
+  doc.rect(0, 16, pageW, 1.2, "F");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.setTextColor(...AMARELO_MARCA);
+  doc.text(SISTEMA, mx, 10.5);
+  doc.setFontSize(9);
+  doc.setTextColor(255, 255, 255);
+  doc.text(
+    `RELATÓRIO CONSOLIDADO  ·  AUDITORIA Nº ${d.auditoria.numero}  ·  LOJA ${d.loja.codigo} - ${d.loja.nome.toUpperCase()}`,
+    pageW - mx,
+    10.5,
+    { align: "right" },
+  );
+  let y = 24;
 
   // Tabela agrupada por setor
   type Celula = string | { content: string; colSpan?: number; styles?: Record<string, unknown> };
@@ -339,13 +311,13 @@ export async function exportarPdfConsolidado(d: DadosRelatorio) {
 
   // Rodapé com numeração
   const paginas = doc.getNumberOfPages();
-  for (let p = 1; p <= paginas; p++) {
+  for (let p = 2; p <= paginas; p++) {
     doc.setPage(p);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7.5);
     doc.setTextColor(110, 110, 110);
     doc.text(`${SISTEMA}  ·  Auditoria nº ${d.auditoria.numero}  ·  Loja ${d.loja.codigo}`, mx, pageH - 6);
-    doc.text(`Página ${p} de ${paginas}`, pageW - mx, pageH - 6, { align: "right" });
+    doc.text(`Página ${p - 1} de ${paginas - 1}`, pageW - mx, pageH - 6, { align: "right" });
   }
 
   doc.setProperties({ title: `Relatório consolidado — Auditoria ${d.auditoria.numero}` });
