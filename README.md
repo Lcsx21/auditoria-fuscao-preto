@@ -47,7 +47,7 @@ auditoria-fuscao-preto/
 | **Minuciosos** | Cadastro rápido dentro da auditoria: setor, chefe do setor, código, descrição, fabricante, custo unitário e quantidade faltante. O **total = custo × quantidade** é calculado pelo banco. É possível editar, excluir, duplicar e pesquisar |
 | **Relatórios** | Excel (.xlsx) com fórmulas, subtotais por setor e total geral; PDF individual por minucioso, no modelo "Relatório minucioso de falta de produtos"; PDF consolidado da auditoria |
 | **Histórico** | Toda criação, alteração e exclusão é gravada automaticamente, com usuário, data e campos alterados |
-| **Usuários** | (somente admin) aprovar cadastros, definir permissões e redefinir senhas |
+| **Usuários** | (somente admin) aprovar cadastros, definir permissões, redefinir senhas e remover usuários |
 
 ### Acesso: usuário e senha (sem e-mail)
 - Cadastro pela tela de login: **nome, usuário e senha**. O primeiro cadastrado vira **administrador**; os demais ficam **pendentes** até o admin aprovar em **Usuários**.

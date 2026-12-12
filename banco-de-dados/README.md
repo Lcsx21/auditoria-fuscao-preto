@@ -11,6 +11,7 @@ Painel: https://supabase.com/dashboard/project/tbaclhhzgcjtcubyript
 | [`0001_schema_inicial.sql`](migrations/0001_schema_inicial.sql) | Tabelas, regras de negócio (triggers), histórico automático, indicadores do dashboard e segurança (RLS) |
 | [`0002_view_resumo.sql`](migrations/0002_view_resumo.sql) | View `auditorias_resumo` (itens e valor total por auditoria) |
 | [`0003_login_por_usuario.sql`](migrations/0003_login_por_usuario.sql) | Login por nome de usuário (sem e-mail) e redefinição de senha pelo administrador |
+| [`0004_remover_usuario.sql`](migrations/0004_remover_usuario.sql) | Administrador remove usuários (não pode remover a si mesmo; os dados registrados pela pessoa são mantidos) |
 
 Para recriar o banco em outro projeto Supabase, execute os arquivos **em ordem** no *SQL Editor* do painel.
 

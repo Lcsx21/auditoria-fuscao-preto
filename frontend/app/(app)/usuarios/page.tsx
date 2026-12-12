@@ -1,9 +1,9 @@
 "use client";
 
-import { KeyRound } from "lucide-react";
+import { KeyRound, Trash } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useToast } from "@/components/toast";
-import { Cabecalho, Campo, Carregando, Modal, Spinner, Vazio } from "@/components/ui";
+import { Cabecalho, Campo, Carregando, Confirmar, Modal, Spinner, Vazio } from "@/components/ui";
 import { useUsuario } from "@/components/usuario-context";
 import { data, mensagemErro } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
@@ -16,6 +16,7 @@ export default function UsuariosPage() {
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState<string | null>(null);
   const [redefinindo, setRedefinindo] = useState<Profile | null>(null);
+  const [removendo, setRemovendo] = useState<Profile | null>(null);
 
   async function carregar() {
     const { data: d, error } = await createClient()
@@ -109,9 +110,20 @@ export default function UsuariosPage() {
                       </div>
                     </td>
                     <td className="text-right">
-                      <button className="btn-ghost py-1.5 text-xs" onClick={() => setRedefinindo(u)}>
-                        <KeyRound className="h-3.5 w-3.5" /> Redefinir senha
-                      </button>
+                      <div className="flex justify-end gap-1">
+                        <button className="btn-ghost py-1.5 text-xs" onClick={() => setRedefinindo(u)}>
+                          <KeyRound className="h-3.5 w-3.5" /> Redefinir senha
+                        </button>
+                        {u.id !== eu.id && (
+                          <button
+                            className="btn-ghost py-1.5 text-xs text-red-600 hover:bg-red-50"
+                            onClick={() => setRemovendo(u)}
+                            aria-label={`Remover ${u.usuario}`}
+                          >
+                            <Trash className="h-3.5 w-3.5" /> Remover
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -126,6 +138,31 @@ export default function UsuariosPage() {
       </p>
 
       {redefinindo && <RedefinirSenha usuario={redefinindo} onFechar={() => setRedefinindo(null)} />}
+
+      <Confirmar
+        aberto={!!removendo}
+        perigo
+        titulo="Remover usuário"
+        textoConfirmar="Remover usuário"
+        mensagem={
+          <>
+            Remover <strong>{removendo?.nome}</strong> (usuário <span className="font-mono">{removendo?.usuario}</span>)? A pessoa perde o
+            acesso imediatamente e o nome de usuário fica livre para um novo cadastro. Lojas, auditorias e minuciosos registrados por ela
+            continuam no sistema.
+          </>
+        }
+        onFechar={() => setRemovendo(null)}
+        onConfirmar={async () => {
+          if (!removendo) return;
+          const { error } = await createClient().rpc("admin_remover_usuario", { p_usuario_id: removendo.id });
+          if (error) toast.erro(mensagemErro(error));
+          else {
+            setUsuarios((l) => l.filter((x) => x.id !== removendo.id));
+            toast.sucesso(`Usuário ${removendo.usuario} removido.`);
+          }
+          setRemovendo(null);
+        }}
+      />
     </>
   );
 }
